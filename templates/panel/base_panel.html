@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{% block title %}Admin Panel{% endblock %} — House of Marley</title>
+<link rel="icon" href="/static/img/favicon.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#7c3aed;--pd:#6d28d9;--pl:#f5f3ff;
+  --bg:#fafbfc;--card:#fff;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;
+  --r:10px;--sh:0 1px 3px rgba(0,0,0,.04);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:13px;position:relative}
+a{text-decoration:none;color:inherit}
+input,select,textarea,button{font-family:inherit;font-size:13px}
+
+/* ── SIDEBAR ── */
+.sb{width:280px;min-height:100vh;background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:300;transition:all .3s ease}
+.sb.collapsed{width:80px}
+.sb.collapsed:hover{width:280px}
+.sb.collapsed:hover .sb-brand-text{opacity:1;width:auto}
+.sb.collapsed:hover .sb-lbl{opacity:1;height:auto;padding:.5rem 1.25rem .35rem;margin-top:.75rem}
+.sb.collapsed:hover .sb-a{padding:.85rem 1.25rem;width:auto;justify-content:flex-start;gap:.85rem;border-left:3px solid transparent}
+.sb.collapsed:hover .sb-a.on{border-left-color:#10b981}
+.sb.collapsed:hover .sb-a span:not(.sb-ico):not(.sb-bdg){opacity:1;width:auto}
+.sb.collapsed:hover .sb-bdg{opacity:1;width:auto;padding:.25rem .5rem}
+
+/* Sidebar indicator tab - removed, using icon column instead */
+
+.sb-brand{display:flex;align-items:center;gap:.85rem;padding:1.5rem 1.25rem;border-bottom:1px solid #f3f4f6;position:relative;min-height:80px;transition:padding .25s}
+.sb.collapsed .sb-brand{padding:1.5rem 1rem}
+.sb-brand img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0}
+.sb-brand-text{display:flex;flex-direction:column;transition:opacity .25s,width .25s;overflow:hidden;white-space:nowrap}
+.sb.collapsed .sb-brand-text{opacity:0;width:0}
+.sb-bname{font-weight:700;font-size:1rem;color:#111827;line-height:1.3;letter-spacing:-.4px}
+.sb-bsub{font-size:.7rem;color:#9ca3af;text-transform:uppercase;letter-spacing:.8px;margin-top:.15rem;font-weight:500}
+.sb-nav{padding:1rem 0;flex:1;overflow-y:auto;overflow-x:hidden}
+.sb.collapsed .sb-nav{padding:.5rem 0}
+.sb-lbl{font-size:.7rem;font-weight:600;color:#9ca3af;letter-spacing:1px;text-transform:uppercase;padding:.5rem 1.25rem .35rem;margin-top:.75rem;transition:all .25s}
+.sb.collapsed .sb-lbl{opacity:0;height:0;padding:0;margin:0;overflow:hidden}
+.sb-a{display:flex;align-items:center;gap:.85rem;padding:.85rem 1.25rem;font-size:.9rem;font-weight:500;color:#6b7280;transition:all .2s;position:relative;white-space:nowrap;border-left:3px solid transparent}
+.sb-a:hover{background:#f9fafb;color:#111827}
+.sb-a.on{background:#ecfdf5;color:#059669;border-left-color:#10b981}
+.sb.collapsed .sb-a{padding:.75rem 0;width:80px;justify-content:center;gap:0;border-left:none}
+.sb.collapsed .sb-a.on{background:#ecfdf5;border-left:3px solid #10b981}
+.sb-ico{width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-ico svg{width:22px;height:22px;stroke:currentColor}
+.sb-a span:not(.sb-ico):not(.sb-bdg){transition:opacity .25s,width .25s;overflow:hidden}
+.sb.collapsed .sb-a span:not(.sb-ico):not(.sb-bdg){opacity:0;width:0}
+.sb-bdg{margin-left:auto;background:#ef4444;color:#fff;font-size:.7rem;font-weight:600;padding:.25rem .5rem;border-radius:12px;min-width:22px;text-align:center;line-height:1;transition:all .25s}
+.sb.collapsed .sb-bdg{opacity:0;width:0;padding:0}
+.sb-a.danger{color:#ef4444}
+.sb-a.danger:hover{background:#fef2f2;color:#dc2626}
+.sb-footer{display:none}
+
+/* ── MAIN ── */
+.main{margin-left:0;flex:1;display:flex;flex-direction:column;min-height:100vh;width:100%;padding-left:280px;transition:padding-left .3s ease}
+body.sidebar-collapsed .main{padding-left:80px}
+body.sidebar-hover .main{padding-left:280px}
+
+/* ── TOPBAR ── */
+.topbar{background:#fff;padding:.85rem 1.5rem;display:flex;align-items:center;gap:1rem;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:100}
+.sb-toggle{width:36px;height:36px;background:transparent;border:1px solid #e5e7eb;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;padding:0;flex-shrink:0}
+.sb-toggle:hover{background:#f9fafb;border-color:#d1d5db}
+.sb-toggle svg{width:18px;height:18px;stroke:#6b7280;transition:stroke .2s}
+.sb-toggle:hover svg{stroke:#111827}
+.hbg{display:none;flex-direction:column;gap:4px;background:none;border:none;cursor:pointer;padding:4px}
+.hbg span{width:20px;height:2px;background:#6b7280;border-radius:2px;display:block}
+.tb-breadcrumb{flex:1;display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:#9ca3af}
+.tb-breadcrumb a{color:#7c3aed;font-weight:500}.tb-breadcrumb a:hover{color:#6d28d9}
+.tb-breadcrumb span{color:#d1d5db}
+.tb-right{display:flex;align-items:center;gap:1rem}
+.tb-date{font-size:.75rem;color:#9ca3af;font-weight:500}
+.tb-view-site{font-size:.75rem;font-weight:600;color:#6b7280;padding:.4rem .85rem;border:1px solid var(--border);border-radius:6px;transition:all .2s}
+.tb-view-site:hover{background:#f9fafb;border-color:#d1d5db;color:#111827}
+.tb-user{position:relative;display:flex;align-items:center;cursor:pointer}
+.tb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;display:flex;align-items:center;justify-content:center;transition:all .2s;border:2px solid transparent}
+.tb-av svg{fill:#fff}
+.tb-av:hover{border-color:#e5e7eb;transform:scale(1.05)}
+.tb-user-dropdown{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1px solid #e5e7eb;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1);min-width:200px;opacity:0;visibility:hidden;transform:translateY(-10px);transition:all .2s;z-index:1000}
+.tb-user.active .tb-user-dropdown{opacity:1;visibility:visible;transform:translateY(0)}
+.tb-user-header{padding:1rem;border-bottom:1px solid #f3f4f6}
+.tb-uname{font-size:.85rem;font-weight:600;color:#111827;line-height:1.3}
+.tb-urole{font-size:.75rem;color:#9ca3af;font-weight:500;margin-top:.2rem}
+.tb-user-menu{padding:.5rem}
+.tb-user-menu a{display:flex;align-items:center;gap:.75rem;padding:.65rem .85rem;color:#6b7280;font-size:.85rem;font-weight:500;border-radius:6px;transition:all .2s;text-decoration:none}
+.tb-user-menu a:hover{background:#f9fafb;color:#111827}
+.tb-user-menu a.danger{color:#ef4444}
+.tb-user-menu a.danger:hover{background:#fef2f2;color:#dc2626}
+.tb-user-menu svg{width:18px;height:18px;stroke:currentColor;flex-shrink:0}
+
+/* ── PAGE ── */
+.page{padding:1.5rem;flex:1}
+.page-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem}
+.page-title{font-size:1.5rem;font-weight:700;color:#111827;letter-spacing:-.5px}
+.page-sub{font-size:.85rem;color:#6b7280;margin-top:.25rem;font-weight:500}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:8px;border:1px solid var(--border);padding:1.25rem}
+.card-title{font-weight:600;font-size:.9rem;color:#111827;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+
+/* ── STAT CARDS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.85rem;margin-bottom:1.25rem}
+.sc{background:var(--card);border-radius:var(--r);padding:.9rem 1rem;box-shadow:var(--sh);border-left:3px solid transparent;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;gap:.2rem}
+.sc:hover{transform:translateY(-2px);box-shadow:0 5px 16px rgba(0,0,0,.08)}
+.sc-blue{border-left-color:#3b82f6}.sc-green{border-left-color:#22c55e}
+.sc-yellow{border-left-color:#f59e0b}.sc-purple{border-left-color:var(--p)}
+.sc-red{border-left-color:#ef4444}.sc-teal{border-left-color:#14b8a6}
+.sc-ico{font-size:1.1rem;margin-bottom:.1rem}
+.sc-val{font-size:1.5rem;font-weight:800;color:var(--text);line-height:1}
+.sc-lbl{font-size:.68rem;color:var(--muted);font-weight:500}
+.sc-lnk{font-size:.65rem;font-weight:600;color:var(--p);margin-top:.1rem}
+.sc-lnk:hover{text-decoration:underline}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;background:#fff;border-radius:8px;border:1px solid var(--border)}
+table.tbl{width:100%;border-collapse:collapse;font-size:.875rem}
+.tbl thead tr{background:#fafbfc}
+.tbl th{padding:1rem 1.25rem;text-align:left;font-weight:600;color:#6b7280;font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:1.25rem 1.25rem;border-bottom:1px solid #f3f4f6;color:#374151;vertical-align:middle}
+.tbl tbody tr:hover{background:#fafbfc}
+.tbl tbody tr:last-child td{border-bottom:none}
+
+/* ── BADGES ── */
+.bdg{display:inline-block;padding:.35rem .75rem;border-radius:6px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.bdg-pending{background:#fef3c7;color:#d97706}
+.bdg-confirmed{background:#d1fae5;color:#059669}
+.bdg-cancelled{background:#fee2e2;color:#dc2626}
+.bdg-completed{background:#dbeafe;color:#2563eb}
+.bdg-active{background:#d1fae5;color:#059669}
+.bdg-inactive{background:#f3f4f6;color:#6b7280}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1rem;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--p);color:#fff;box-shadow:0 1px 3px rgba(124,58,237,.2)}
+.btn-primary:hover{background:var(--pd)}
+.btn-secondary{background:#f3f4f6;color:#374151}
+.btn-secondary:hover{background:#e5e7eb}
+.btn-success{background:#059669;color:#fff}
+.btn-success:hover{background:#047857}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-warning{background:#d97706;color:#fff}
+.btn-warning:hover{background:#b45309}
+.btn-sm{padding:.45rem .75rem;font-size:.75rem}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.form-group{display:flex;flex-direction:column;gap:.3rem}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:.68rem;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.4px}
+.form-control{padding:.5rem .75rem;border:1.5px solid #e5e7eb;border-radius:7px;font-size:.8rem;background:#fafafa;color:var(--text);transition:border-color .2s,box-shadow .2s;width:100%}
+.form-control:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(124,58,237,.1);background:#fff}
+textarea.form-control{resize:vertical;min-height:70px}
+
+/* ── SEARCH BAR ── */
+.search-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.search-input-wrap{position:relative;flex:1;min-width:240px}
+.search-input-wrap input{width:100%;padding:.75rem 1rem .75rem 2.75rem;border:1px solid var(--border);border-radius:8px;font-size:.875rem;background:#fff;color:var(--text);transition:all .2s}
+.search-input-wrap input:focus{outline:none;border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.1)}
+.search-input-wrap input::placeholder{color:#9ca3af}
+.search-ico{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:1rem}
+.filter-select{padding:.75rem 1rem;border:1px solid var(--border);border-radius:8px;font-size:.875rem;background:#fff;color:var(--text);cursor:pointer;transition:all .2s}
+.filter-select:focus{outline:none;border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.1)}
+
+/* ── ALERTS ── */
+.alert{padding:.6rem .9rem;border-radius:8px;font-size:.78rem;font-weight:500;margin-bottom:.85rem}
+.alert-success{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.alert-error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.alert-warning{background:#fffbeb;color:#d97706;border:1px solid #fde68a}
+
+/* ── GUEST CELL ── */
+.g-cell{display:flex;align-items:center;gap:.75rem}
+.g-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.g-name{font-weight:600;color:#111827;font-size:.875rem}
+.g-email{font-size:.8rem;color:#9ca3af;margin-top:.1rem}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:2.5rem;color:var(--muted)}
+.empty-state .ei{font-size:2rem;margin-bottom:.6rem}
+.empty-state p{font-size:.8rem}
+
+/* ── DETAIL GRID ── */
+.detail-grid{display:grid;grid-template-columns:1fr 300px;gap:1rem;align-items:start}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.info-item{display:flex;flex-direction:column;gap:.15rem}
+.info-lbl{font-size:.62rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.info-val{font-size:.82rem;font-weight:600;color:var(--text)}
+.info-val.price{color:var(--p);font-size:.9rem;font-weight:800}
+
+/* ── PERIOD TABS (shared) ── */
+.dash-tab{padding:.3rem .75rem;border-radius:6px;font-size:.72rem;font-weight:600;color:#6b7280;text-decoration:none;transition:all .15s;white-space:nowrap}
+.dash-tab:hover{background:#f3f4f6;color:var(--text)}
+.dash-tab.active{background:var(--p);color:#fff;box-shadow:0 2px 6px rgba(124,58,237,.2)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.detail-grid{grid-template-columns:1fr}.info-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .sb{width:280px !important;transform:translateX(-100%);left:0}.sb.open{transform:translateX(0)}
+  .sb.collapsed{width:280px !important}
+  .sb-toggle{display:none}
+  .sb-brand,.sb-user{justify-content:flex-start !important;padding:1.5rem 1.25rem !important}
+  .sb-brand-text,.sb-user-info{opacity:1 !important;width:auto !important}
+  .sb-nav{padding:1rem 0 !important}
+  .sb-lbl{opacity:1 !important;height:auto !important;padding:.5rem 1.25rem .35rem !important;margin-top:.75rem !important}
+  .sb-a{width:auto !important;padding:.85rem 1.25rem !important;justify-content:flex-start !important;gap:.85rem !important}
+  .sb-a span:not(.sb-ico):not(.sb-bdg){opacity:1 !important;width:auto !important}
+  .sb-bdg{opacity:1 !important;width:auto !important;padding:.25rem .5rem !important}
+  .main{padding-left:0 !important}.hbg{display:flex}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .page{padding:.85rem}.form-grid{grid-template-columns:1fr}
+  .tb-date{display:none}
+  .tb-user-dropdown{right:auto;left:50%;transform:translateX(-50%) translateY(-10px)}
+  .tb-user.active .tb-user-dropdown{transform:translateX(-50%) translateY(0)}
+}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+@media(min-width:769px){
+  .sb{width:280px}
+  .sb.collapsed{width:80px}
+  .main{padding-left:280px}
+  body.sidebar-collapsed .main{padding-left:80px}
+  body.sidebar-hover .main{padding-left:280px}
+  .hbg{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb" id="sb">
+  <div class="sb-brand">
+    <img src="/static/img/favicon.jpg" alt="logo">
+    <div class="sb-brand-text">
+      <div class="sb-bname">House of Marley</div>
+      <div class="sb-bsub">Admin Panel</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-lbl">Overview</div>
+    <a href="/panel/" class="sb-a {% block nav_dashboard %}{% endblock %}">
+      <span class="sb-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+      <span>Dashboard</span>
+    </a>
+
+    <div class="sb-lbl" style="margin-top:.75rem">Manage</div>
+    <a href="/panel/bookings/" class="sb-a {% block nav_bookings %}{% endblock %}">
+      <span class="sb-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+      <span>Bookings</span>
+      {% if pending_count %}<span class="sb-bdg">{{ pending_count }}</span>{% endif %}
+    </a>
+    <a href="/panel/bookings/calendar/" class="sb-a {% block nav_calendar %}{% endblock %}">
+      <span class="sb-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/></svg></span>
+      <span>Calendar</span>
+    </a>
+    <a href="/panel/customers/" class="sb-a {% block nav_customers %}{% endblock %}">
+      <span class="sb-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <span>Customers</span>
+    </a>
+    <a href="/panel/rooms/" class="sb-a {% block nav_rooms %}{% endblock %}">
+      <span class="sb-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+      <span>Facilities</span>
+    </a>
+    <a href="/panel/blocked-dates/" class="sb-a {% block nav_blocked %}{% endblock %}">
+      <span class="sb-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span>
+      <span>Blocked Dates</span>
+    </a>
+    <a href="/panel/chats/" class="sb-a {% block nav_chats %}{% endblock %}">
+      <span class="sb-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+      <span>Messages</span>
+      {% if total_unread_chats %}<span class="sb-bdg">{{ total_unread_chats }}</span>{% endif %}
+    </a>
+
+    <div class="sb-lbl" style="margin-top:.75rem">Site</div>
+    <a href="/" class="sb-a">
+      <span class="sb-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+      <span>View Site</span>
+    </a>
+    <a href="/logout/" class="sb-a danger">
+      <span class="sb-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+      <span>Logout</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <button class="sb-toggle" id="sbToggle" aria-label="Toggle sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <button class="hbg" id="hbg" aria-label="menu"><span></span><span></span><span></span></button>
+    <div class="tb-breadcrumb">
+      <a href="/panel/">Panel</a>
+      {% block breadcrumb %}{% endblock %}
+    </div>
+    <div class="tb-right">
+      <span class="tb-date">{{ today|date:"M d, Y" }}</span>
+      <a href="/" class="tb-view-site">View Site</a>
+      <div class="tb-user" id="tbUser">
+        <div class="tb-av">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+          </svg>
+        </div>
+        <div class="tb-user-dropdown">
+          <div class="tb-user-header">
+            <div class="tb-uname">{{ user.get_full_name|default:user.username }}</div>
+            <div class="tb-urole">Administrator</div>
+          </div>
+          <div class="tb-user-menu">
+            <a href="/dashboard/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Dashboard
+            </a>
+            <a href="/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              View Site
+            </a>
+            <a href="/logout/" class="danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script>
+  const sb = document.getElementById('sb');
+  const sbToggle = document.getElementById('sbToggle');
+  const main = document.querySelector('.main');
+  const tbUser = document.getElementById('tbUser');
+  
+  // Toggle sidebar collapse
+  sbToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sb.classList.toggle('collapsed');
+    document.body.classList.toggle('sidebar-collapsed', sb.classList.contains('collapsed'));
+    // Save state to localStorage
+    localStorage.setItem('sidebarCollapsed', sb.classList.contains('collapsed'));
+  });
+  
+  // Restore sidebar state from localStorage
+  if (localStorage.getItem('sidebarCollapsed') === 'true') {
+    sb.classList.add('collapsed');
+    document.body.classList.add('sidebar-collapsed');
+  }
+  
+  // Hover effect for collapsed sidebar (desktop only)
+  if (window.innerWidth > 768) {
+    sb.addEventListener('mouseenter', () => {
+      if (sb.classList.contains('collapsed')) {
+        document.body.classList.add('sidebar-hover');
+      }
+    });
+    
+    sb.addEventListener('mouseleave', () => {
+      document.body.classList.remove('sidebar-hover');
+    });
+  }
+  
+  // Toggle user dropdown
+  tbUser.addEventListener('click', (e) => {
+    e.stopPropagation();
+    tbUser.classList.toggle('active');
+  });
+  
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!tbUser.contains(e.target)) {
+      tbUser.classList.remove('active');
+    }
+  });
+  
+  // Mobile menu toggle (hamburger button in topbar)
+  const hbg = document.getElementById('hbg');
+  if (hbg) {
+    hbg.addEventListener('click', () => sb.classList.toggle('open'));
+  }
+  
+  // Close sidebar on outside click (mobile only)
+  document.addEventListener('click', e => {
+    if (window.innerWidth <= 768 && !sb.contains(e.target) && (!hbg || !hbg.contains(e.target)))
+      sb.classList.remove('open');
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% block title %}Facilities - House of Marley Garden Resort & Leisure{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="fac-hero">
+  <div class="fac-hero-overlay"></div>
+  <div class="fac-hero-content">
+    <div class="fac-hero-label">What We Offer</div>
+    <h1>Our Facilities</h1>
+    <p>Cottages • Rooms • Gazebo • Karaoke — Tupi, South Cotabato</p>
+  </div>
+</section>
+
+<section class="fac-section">
+  <div class="container">
+
+    <!-- Tables / Kubo -->
+    {% if kubo_rooms %}
+    <div class="fac-group">
+      <div class="fac-group-header">
+        <div class="fac-group-icon">🏡</div>
+        <div>
+          <h2 class="fac-group-title">Tables / Kubo</h2>
+          <p class="fac-group-sub">Perfect for families and group gatherings</p>
+        </div>
+      </div>
+      <div class="fac-grid">
+        {% for room in kubo_rooms %}
+        <div class="fac-card">
+          <div class="fac-card-img">
+            {% if room.image %}
+              <img src="{{ room.image.url }}" alt="{{ room.name }}" loading="lazy">
+            {% elif room.room_type == 'cottage' %}
+              <img src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=600&q=80" alt="{{ room.name }}" loading="lazy">
+            {% elif room.room_type == 'big_kubo' %}
+              <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=600&q=80" alt="{{ room.name }}" loading="lazy">
+            {% elif room.room_type == 'gazebo' %}
+              <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=600&q=80" alt="{{ room.name }}" loading="lazy">
+            {% endif %}
+            <div class="fac-card-badge">
+              {% if room.discount_active and room.discount_percent > 0 %}
+                <span class="fac-badge-discount">{{ room.discount_percent|floatformat:0 }}% OFF</span>
+              {% endif %}
+              <span class="fac-badge-price">Php {{ room.price_per_night|floatformat:0 }}</span>
+            </div>
+            <div class="fac-card-type">{{ room.get_room_type_display }}</div>
+          </div>
+          <div class="fac-card-body">
+            <h3 class="fac-card-name">{{ room.name }}</h3>
+            <p class="fac-card-desc">{{ room.description|truncatewords:15 }}</p>
+            <div class="fac-card-meta">
+              <span class="fac-meta-item">👥 Up to {{ room.capacity }} pax</span>
+              <span class="fac-meta-item fac-available">● Available</span>
+            </div>
+            <a href="/reserve/?room_id={{ room.id }}" class="fac-card-btn">Reserve Now <span class="fac-btn-arrow">→</span></a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Room Accommodations -->
+    {% if hotel_rooms %}
+    <div class="fac-group">
+      <div class="fac-group-header">
+        <div class="fac-group-icon">🏨</div>
+        <div>
+          <h2 class="fac-group-title">Room Accommodations</h2>
+          <p class="fac-group-sub">Air-conditioned rooms with private bathrooms — Promo Rate</p>
+        </div>
+      </div>
+      <div class="fac-notice">
+        <span>⚠️</span> Excess persons charged <strong>Php 250 per head</strong>
+      </div>
+      <div class="fac-grid">
+        {% for room in hotel_rooms %}
+        <div class="fac-card">
+          <div class="fac-card-img">
+            {% if room.image %}
+              <img src="{{ room.image.url }}" alt="{{ room.name }}" loading="lazy">
+            {% elif room.room_type == 'single_room' %}
+              <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80" alt="{{ room.name }}" loading="lazy">
+            {% elif room.room_type == 'twin_bed' %}
+              <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=600&q=80" alt="{{ room.name }}" loading="lazy">
+            {% elif room.room_type == 'family_room' %}
+              <img src="https://images.unsplash.com/photo-1586105251261-72a756497a11?w=600&q=80" alt="{{ room.name }}" loading="lazy">
+            {% endif %}
+            <div class="fac-card-badge">
+              {% if room.discount_active and room.discount_percent > 0 %}
+                <span class="fac-badge-discount">{{ room.discount_percent|floatformat:0 }}% OFF</span>
+              {% endif %}
+              <span class="fac-badge-price">Php {{ room.price_per_night|floatformat:0 }}</span>
+            </div>
+            <div class="fac-card-type">{{ room.get_room_type_display }}</div>
+          </div>
+          <div class="fac-card-body">
+            <h3 class="fac-card-name">{{ room.name }}</h3>
+            <p class="fac-card-desc">{{ room.description|truncatewords:15 }}</p>
+            <div class="fac-card-meta">
+              <span class="fac-meta-item">👥 Up to {{ room.capacity }} pax</span>
+              <span class="fac-meta-item fac-available">● Available</span>
+            </div>
+            <a href="/reserve/?room_id={{ room.id }}" class="fac-card-btn">Reserve Now <span class="fac-btn-arrow">→</span></a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Karaoke -->
+    {% if karaoke_rooms %}
+    <div class="fac-group">
+      <div class="fac-group-header">
+        <div class="fac-group-icon">🎤</div>
+        <div>
+          <h2 class="fac-group-title">Karaoke</h2>
+          <p class="fac-group-sub">Complete sound system included</p>
+        </div>
+      </div>
+      <div class="fac-grid">
+        {% for room in karaoke_rooms %}
+        <div class="fac-card">
+          <div class="fac-card-img">
+            {% if room.image %}
+              <img src="{{ room.image.url }}" alt="{{ room.name }}" loading="lazy">
+            {% else %}
+              <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=600&q=80" alt="{{ room.name }}" loading="lazy">
+            {% endif %}
+            <div class="fac-card-badge">
+              {% if room.discount_active and room.discount_percent > 0 %}
+                <span class="fac-badge-discount">{{ room.discount_percent|floatformat:0 }}% OFF</span>
+              {% endif %}
+              <span class="fac-badge-price">Php {{ room.price_per_night|floatformat:0 }}</span>
+            </div>
+            <div class="fac-card-type">{{ room.get_room_type_display }}</div>
+          </div>
+          <div class="fac-card-body">
+            <h3 class="fac-card-name">{{ room.name }}</h3>
+            <p class="fac-card-desc">{{ room.description|truncatewords:15 }}</p>
+            <div class="fac-card-meta">
+              <span class="fac-meta-item">👥 Up to {{ room.capacity }} pax</span>
+              <span class="fac-meta-item fac-available">● Available</span>
+            </div>
+            <a href="/reserve/?room_id={{ room.id }}" class="fac-card-btn">Reserve Now <span class="fac-btn-arrow">→</span></a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if not kubo_rooms and not hotel_rooms and not karaoke_rooms %}
+    <div style="text-align:center;padding:4rem 2rem;color:#9ca3af">
+      <div style="font-size:3rem;margin-bottom:1rem">🏖️</div>
+      <h3 style="color:#1a3a4f;margin-bottom:.5rem">No facilities available right now</h3>
+      <p>Please check back soon or contact us at 09399021473</p>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="fac-cta">
+  <div class="container">
+    <div class="fac-cta-inner">
+      <div>
+        <h2>Need help choosing?</h2>
+        <p>Call us and we'll help you find the perfect spot for your occasion.</p>
+      </div>
+      <a href="tel:09399021473" class="fac-cta-btn">📞 09399021473</a>
+    </div>
+  </div>
+</section>
+
+<style>
+.fac-hero{position:relative;height:340px;background:url('/static/img/bg.png') center/cover no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+.fac-hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(44,95,127,.78),rgba(30,68,96,.88))}
+.fac-hero-content{position:relative;z-index:1;padding:0 1rem}
+.fac-hero-label{font-size:.78rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;opacity:.8;margin-bottom:.5rem}
+.fac-hero-content h1{font-size:2.8rem;font-weight:800;margin-bottom:.5rem;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.fac-hero-content p{font-size:1rem;opacity:.9}
+
+.fac-section{padding:3.5rem 0 4rem;background:#f8f9fb}
+
+.fac-group{margin-bottom:3.5rem}
+.fac-group-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.fac-group-icon{width:52px;height:52px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0}
+.fac-group-title{font-size:1.4rem;font-weight:800;color:#1a3a4f;margin-bottom:.2rem}
+.fac-group-sub{font-size:.85rem;color:#9ca3af}
+
+.fac-notice{display:inline-flex;align-items:center;gap:.5rem;background:#fffbeb;color:#d97706;border:1px solid #fde68a;border-radius:8px;padding:.5rem 1rem;font-size:.85rem;margin-bottom:1.25rem}
+
+.fac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.5rem}
+
+.fac-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);transition:transform .25s,box-shadow .25s;display:flex;flex-direction:column}
+.fac-card:hover{transform:translateY(-6px);box-shadow:0 12px 32px rgba(0,0,0,.13)}
+
+.fac-card-img{position:relative;height:210px;overflow:hidden}
+.fac-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.fac-card:hover .fac-card-img img{transform:scale(1.06)}
+
+.fac-card-badge{position:absolute;top:12px;left:12px;display:flex;gap:.4rem;flex-wrap:wrap}
+.fac-badge-price{background:rgba(44,95,127,.92);color:#fff;font-size:.75rem;font-weight:700;padding:.3rem .7rem;border-radius:20px;backdrop-filter:blur(4px)}
+.fac-badge-discount{background:#ef4444;color:#fff;font-size:.72rem;font-weight:700;padding:.3rem .65rem;border-radius:20px}
+
+.fac-card-type{position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,.55);color:#fff;font-size:.7rem;font-weight:600;padding:.25rem .65rem;border-radius:20px;backdrop-filter:blur(4px)}
+
+.fac-card-body{padding:1.25rem 1.35rem 1.35rem;display:flex;flex-direction:column;flex:1}
+.fac-card-name{font-size:1.05rem;font-weight:800;color:#1a3a4f;margin-bottom:.4rem}
+.fac-card-desc{font-size:.85rem;color:#6b7280;line-height:1.6;margin-bottom:.85rem;flex:1}
+.fac-card-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.fac-meta-item{font-size:.78rem;font-weight:600;color:#6b7280}
+.fac-available{color:#16a34a}
+.fac-unavailable{color:#dc2626}
+
+.fac-card-btn{display:flex;align-items:center;justify-content:center;gap:.4rem;background:linear-gradient(135deg,#2c5f7f,#1e4460);color:#fff;font-size:.875rem;font-weight:700;padding:.75rem 1rem;border-radius:10px;text-decoration:none;transition:opacity .2s,transform .2s}
+.fac-card-btn:hover{opacity:.92;transform:translateY(-1px)}
+.fac-btn-arrow{transition:transform .2s}
+.fac-card-btn:hover .fac-btn-arrow{transform:translateX(3px)}
+
+.fac-cta{background:linear-gradient(135deg,#2c5f7f,#1e4460);padding:2.5rem 0}
+.fac-cta-inner{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+.fac-cta-inner h2{font-size:1.3rem;font-weight:800;color:#fff;margin-bottom:.25rem}
+.fac-cta-inner p{font-size:.9rem;color:rgba(255,255,255,.8)}
+.fac-cta-btn{display:inline-block;background:#fff;color:#2c5f7f;font-size:.95rem;font-weight:800;padding:.85rem 2rem;border-radius:50px;text-decoration:none;white-space:nowrap;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.fac-cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+@media(max-width:768px){
+  .fac-hero{height:240px}
+  .fac-hero-content h1{font-size:1.9rem}
+  .fac-grid{grid-template-columns:1fr}
+  .fac-cta-inner{flex-direction:column;text-align:center}
+}
+@media(max-width:480px){
+  .fac-card-img{height:180px}
+}
+</style>
+{% endblock %}

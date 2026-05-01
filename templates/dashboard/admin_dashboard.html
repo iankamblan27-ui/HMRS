@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard — House of Marley</title>
+<link rel="icon" href="/static/img/favicon.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#7c3aed;--pd:#6d28d9;--pl:#f5f3ff;
+  --bg:#f4f5fb;--card:#fff;--text:#1a3a4f;--muted:#9ca3af;--border:#eeeeee;
+  --r:14px;--sh:0 2px 12px rgba(0,0,0,.06);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* SIDEBAR */
+.sb{width:255px;min-height:100vh;background:var(--card);box-shadow:2px 0 16px rgba(0,0,0,.06);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:300;transition:transform .3s}
+.sb-brand{display:flex;align-items:center;gap:.75rem;padding:1.3rem 1.25rem;border-bottom:1px solid var(--border)}
+.sb-brand img{width:40px;height:40px;border-radius:10px;object-fit:cover}
+.sb-bname{font-weight:800;font-size:.95rem;color:var(--text)}
+.sb-bsub{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.sb-nav{padding:1rem .75rem;flex:1;overflow-y:auto}
+.sb-lbl{font-size:.65rem;font-weight:700;color:#ccc;letter-spacing:1.5px;text-transform:uppercase;padding:.6rem .5rem .25rem;margin-top:.5rem}
+.sb-a{display:flex;align-items:center;gap:.75rem;padding:.62rem .85rem;border-radius:9px;font-size:.875rem;font-weight:500;color:#666;transition:background .15s,color .15s;margin-bottom:2px}
+.sb-a:hover{background:var(--pl);color:var(--p)}
+.sb-a.on{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.28)}
+.sb-ico{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+.sb-bdg{margin-left:auto;background:#ef4444;color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:20px}
+.sb-a.out{color:#ef4444}.sb-a.out:hover{background:#fff0f0}
+
+/* MAIN */
+.main{margin-left:255px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* TOPBAR */
+.tb{background:var(--card);padding:.85rem 1.75rem;display:flex;align-items:center;gap:1rem;box-shadow:0 1px 6px rgba(0,0,0,.05);position:sticky;top:0;z-index:100}
+.hbg{display:none;flex-direction:column;gap:4px;background:none;border:none;cursor:pointer;padding:4px}
+.hbg span{width:22px;height:2.5px;background:#555;border-radius:2px;display:block}
+.tb-title{font-weight:700;font-size:1.05rem;color:var(--text);flex:1}
+.tb-right{display:flex;align-items:center;gap:.85rem}
+.tb-date{font-size:.8rem;color:var(--muted)}
+.tb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center;cursor:default}
+
+/* CONTENT */
+.ct{padding:1.75rem;flex:1}
+
+/* WELCOME */
+.wl{background:linear-gradient(135deg,var(--p),var(--pd));border-radius:var(--r);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;color:#fff;position:relative;overflow:hidden}
+.wl::before{content:'';position:absolute;right:-30px;top:-30px;width:160px;height:160px;background:rgba(255,255,255,.07);border-radius:50%}
+.wl::after{content:'';position:absolute;right:60px;bottom:-40px;width:100px;height:100px;background:rgba(255,255,255,.05);border-radius:50%}
+.wl-hi{font-size:1.25rem;font-weight:800;margin-bottom:.25rem}
+.wl-sub{font-size:.875rem;opacity:.85;margin-bottom:1rem}
+.wl-btn{display:inline-block;background:rgba(255,255,255,.2);color:#fff;padding:.45rem 1.1rem;border-radius:8px;font-size:.8rem;font-weight:700;border:1px solid rgba(255,255,255,.35);transition:background .2s}
+.wl-btn:hover{background:rgba(255,255,255,.3)}
+.wl-trophy{font-size:3.5rem;line-height:1;position:relative;z-index:1;flex-shrink:0}
+
+/* STAT CARDS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-bottom:1.5rem}
+.sc{background:var(--card);border-radius:var(--r);padding:1.2rem 1.35rem;box-shadow:var(--sh);display:flex;flex-direction:column;gap:.3rem;border-left:4px solid transparent;transition:transform .2s,box-shadow .2s}
+.sc:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.09)}
+.sc-blue{border-left-color:#3b82f6}.sc-green{border-left-color:#22c55e}
+.sc-yellow{border-left-color:#f59e0b}.sc-purple{border-left-color:var(--p)}
+.sc-red{border-left-color:#ef4444}.sc-teal{border-left-color:#14b8a6}
+.sc-ico{font-size:1.5rem;margin-bottom:.2rem}
+.sc-val{font-size:1.9rem;font-weight:800;color:var(--text);line-height:1}
+.sc-lbl{font-size:.78rem;color:var(--muted);font-weight:500}
+.sc-lnk{font-size:.73rem;font-weight:600;color:var(--p);margin-top:.2rem}
+.sc-lnk:hover{text-decoration:underline}
+
+/* MID ROW */
+.mid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:1.1rem;margin-bottom:1.5rem}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--r);padding:1.35rem 1.5rem;box-shadow:var(--sh)}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem}
+.ct2{font-weight:700;font-size:.95rem;color:var(--text)}
+.cs{font-size:.73rem;color:var(--muted);margin-top:2px}
+.va{font-size:.75rem;font-weight:600;color:var(--p)}.va:hover{text-decoration:underline}
+
+/* REVENUE */
+.rv-amt{font-size:1.9rem;font-weight:800;color:var(--text);margin-bottom:1rem}
+.rv-rows{display:flex;flex-direction:column;gap:.5rem}
+.rv-row{display:flex;align-items:center;justify-content:space-between;padding:.5rem .75rem;background:#f9fafb;border-radius:8px}
+.rv-lbl{font-size:.78rem;color:#555;font-weight:500}
+.rv-val{font-size:.88rem;font-weight:700}
+.cg{color:#16a34a}.cb{color:#2563eb}.cp2{color:var(--p)}.co{color:#d97706}.cr{color:#dc2626}
+
+/* UPCOMING */
+.up-list{display:flex;flex-direction:column;gap:.7rem}
+.up-item{display:flex;align-items:center;gap:.7rem}
+.up-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;font-weight:700;font-size:.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.up-name{font-size:.84rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-room{font-size:.72rem;color:var(--muted)}
+.up-info{flex:1;min-width:0}
+.up-date{font-size:.75rem;font-weight:700;color:var(--p);white-space:nowrap}
+
+/* POPULAR */
+.pop-list{display:flex;flex-direction:column;gap:.85rem}
+.pop-item{display:flex;align-items:center;gap:.7rem}
+.pop-ico{font-size:1.1rem;width:24px;text-align:center;flex-shrink:0}
+.pop-info{flex:1;min-width:0}
+.pop-name{font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop-bg{height:5px;background:#f3f4f6;border-radius:3px;overflow:hidden}
+.pop-bar{height:100%;background:linear-gradient(90deg,var(--p),#a78bfa);border-radius:3px;min-width:4px}
+.pop-cnt{font-size:.8rem;font-weight:700;color:#555;min-width:20px;text-align:right}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin-top:.5rem}
+table.bt{width:100%;border-collapse:collapse;font-size:.855rem}
+.bt thead tr{background:#fafafa}
+.bt th{padding:.8rem 1rem;text-align:left;font-weight:700;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #f3f4f6;white-space:nowrap}
+.bt td{padding:.8rem 1rem;border-bottom:1px solid #f9fafb;color:#444;vertical-align:middle}
+.bt tbody tr:hover{background:#fafbff}
+.bt tbody tr:last-child td{border-bottom:none}
+.id-lnk{color:var(--p);font-weight:700}.id-lnk:hover{text-decoration:underline}
+.g-cell{display:flex;align-items:center;gap:.6rem}
+.g-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;font-weight:700;font-size:.7rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.g-name{font-weight:600;color:var(--text);font-size:.83rem}
+.g-email{font-size:.7rem;color:var(--muted)}
+.g-price{font-weight:700;color:var(--text);white-space:nowrap}
+.bdg{display:inline-block;padding:.22rem .65rem;border-radius:20px;font-size:.7rem;font-weight:700;white-space:nowrap}
+.bdg-pending{background:#fffbeb;color:#d97706}
+.bdg-confirmed{background:#f0fdf4;color:#16a34a}
+.bdg-cancelled{background:#fef2f2;color:#dc2626}
+.bdg-completed{background:#eff6ff;color:#2563eb}
+.if{display:flex;align-items:center;gap:.35rem}
+.ss{padding:.25rem .4rem;border:1px solid #e5e7eb;border-radius:6px;font-size:.73rem;background:#f9fafb;color:#333;cursor:pointer}
+.bs{padding:.25rem .55rem;background:var(--p);color:#fff;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;transition:background .2s;white-space:nowrap}
+.bs:hover{background:var(--pd)}
+.empty{color:var(--muted);font-size:.85rem;text-align:center;padding:1.5rem 0}
+
+/* RESPONSIVE */
+@media(max-width:1200px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1024px){.mid{grid-template-columns:1fr 1fr}.mid>.card:last-child{grid-column:1/-1}}
+@media(max-width:768px){.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}.main{margin-left:0}.hbg{display:flex}.stats{grid-template-columns:repeat(2,1fr)}.mid{grid-template-columns:1fr}.ct{padding:1rem}.tb{padding:.75rem 1rem}.tb-date{display:none}.wl-trophy{font-size:2.5rem}}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb" id="sb">
+  <div class="sb-brand">
+    <img src="/static/img/favicon.jpg" alt="logo">
+    <div><div class="sb-bname">House of Marley</div><div class="sb-bsub">Admin Panel</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-lbl">Overview</div>
+    <a href="/dashboard/" class="sb-a on"><span class="sb-ico">🏠</span> Dashboard</a>
+
+    <div class="sb-lbl" style="margin-top:1rem">Manage</div>
+    <a href="/dashboard/?filter=pending" class="sb-a">
+      <span class="sb-ico">⏳</span> Pending
+      {% if pending_bookings %}<span class="sb-bdg">{{ pending_bookings }}</span>{% endif %}
+    </a>
+    <a href="/dashboard/?filter=confirmed" class="sb-a"><span class="sb-ico">✅</span> Confirmed</a>
+    <a href="/dashboard/?filter=all" class="sb-a"><span class="sb-ico">📋</span> All Bookings</a>
+    <a href="/rooms/" class="sb-a"><span class="sb-ico">🏡</span> Facilities</a>
+
+    <div class="sb-lbl" style="margin-top:1rem">Account</div>
+    <a href="/" class="sb-a"><span class="sb-ico">🌐</span> View Site</a>
+    <a href="/logout/" class="sb-a out"><span class="sb-ico">🚪</span> Logout</a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="tb">
+    <button class="hbg" id="hbg" aria-label="menu"><span></span><span></span><span></span></button>
+    <div class="tb-title">Dashboard</div>
+    <div class="tb-right">
+      <span class="tb-date">{{ today|date:"F d, Y" }}</span>
+      <div class="tb-av" title="{{ user.get_full_name|default:user.username }}">
+        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+      </div>
+    </div>
+  </header>
+
+  <div class="ct">
+
+    <!-- Welcome -->
+    <div class="wl">
+      <div style="position:relative;z-index:1">
+        <div class="wl-hi">Welcome back, {{ user.first_name|default:user.username }}! 🎉</div>
+        <div class="wl-sub">Here's what's happening at House of Marley today.</div>
+        <a href="/rooms/" class="wl-btn">VIEW FACILITIES</a>
+      </div>
+      <div class="wl-trophy">🏆</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="sc sc-blue">
+        <div class="sc-ico">📋</div>
+        <div class="sc-val">{{ total_bookings }}</div>
+        <div class="sc-lbl">Total Bookings</div>
+      </div>
+      <div class="sc sc-yellow">
+        <div class="sc-ico">⏳</div>
+        <div class="sc-val">{{ pending_bookings }}</div>
+        <div class="sc-lbl">Pending</div>
+      </div>
+      <div class="sc sc-green">
+        <div class="sc-ico">✅</div>
+        <div class="sc-val">{{ confirmed_bookings }}</div>
+        <div class="sc-lbl">Confirmed</div>
+      </div>
+      <div class="sc sc-teal">
+        <div class="sc-ico">🏁</div>
+        <div class="sc-val">{{ completed_bookings }}</div>
+        <div class="sc-lbl">Completed</div>
+      </div>
+      <div class="sc sc-red">
+        <div class="sc-ico">❌</div>
+        <div class="sc-val">{{ cancelled_bookings }}</div>
+        <div class="sc-lbl">Cancelled</div>
+      </div>
+      <div class="sc sc-purple">
+        <div class="sc-ico">👥</div>
+        <div class="sc-val">{{ total_users }}</div>
+        <div class="sc-lbl">Registered Guests</div>
+      </div>
+    </div>
+
+    <!-- Mid row -->
+    <div class="mid">
+
+      <!-- Revenue -->
+      <div class="card">
+        <div class="ch">
+          <div><div class="ct2">Revenue Overview</div><div class="cs">Confirmed &amp; completed bookings</div></div>
+          <span style="font-size:1.3rem">💰</span>
+        </div>
+        <div class="rv-amt">Php {{ total_revenue|floatformat:2 }}</div>
+        <div class="rv-rows">
+          <div class="rv-row"><span class="rv-lbl">This Month</span><span class="rv-val cg">Php {{ monthly_revenue|floatformat:2 }}</span></div>
+          <div class="rv-row"><span class="rv-lbl">Total Guests Served</span><span class="rv-val cb">{{ total_guests }}</span></div>
+          <div class="rv-row"><span class="rv-lbl">Confirmed</span><span class="rv-val cp2">{{ confirmed_bookings }}</span></div>
+          <div class="rv-row"><span class="rv-lbl">Completed</span><span class="rv-val cg">{{ completed_bookings }}</span></div>
+          <div class="rv-row"><span class="rv-lbl">Cancelled</span><span class="rv-val cr">{{ cancelled_bookings }}</span></div>
+        </div>
+      </div>
+
+      <!-- Upcoming check-ins -->
+      <div class="card">
+        <div class="ch"><div class="ct2">Upcoming Check-ins</div><span style="font-size:.75rem;color:var(--muted)">Next 7 days</span></div>
+        {% if upcoming_checkins %}
+          <div class="up-list">
+            {% for b in upcoming_checkins %}
+            <div class="up-item">
+              <div class="up-av">{{ b.guest_name|first|upper }}</div>
+              <div class="up-info">
+                <div class="up-name">{{ b.guest_name }}</div>
+                <div class="up-room">{{ b.room.name }}</div>
+              </div>
+              <div class="up-date">{{ b.check_in|date:"M d" }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty">No check-ins in the next 7 days.</div>
+        {% endif %}
+      </div>
+
+      <!-- Popular facilities -->
+      <div class="card">
+        <div class="ch"><div class="ct2">Popular Facilities</div><span style="font-size:.75rem;color:var(--muted)">By bookings</span></div>
+        <div class="pop-list">
+          {% for room in popular_rooms %}
+          <div class="pop-item">
+            <div class="pop-ico">{% if room.room_type == 'cottage' %}🏡{% elif room.room_type == 'big_kubo' %}🛖{% elif room.room_type == 'gazebo' %}⛩️{% elif room.room_type == 'single_room' or room.room_type == 'twin_bed' %}🛏️{% elif room.room_type == 'family_room' %}🏠{% elif room.room_type == 'karaoke' %}🎤{% else %}🏨{% endif %}</div>
+            <div class="pop-info">
+              <div class="pop-name">{{ room.name }}</div>
+              <div class="pop-bg"><div class="pop-bar" style="width:{% widthratio room.booking_count total_bookings|default:1 100 %}%"></div></div>
+            </div>
+            <div class="pop-cnt">{{ room.booking_count }}</div>
+          </div>
+          {% empty %}<div class="empty">No data yet.</div>{% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bookings table -->
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct2">Recent Bookings</div><div class="cs">Latest 10 reservations</div></div>
+      </div>
+      {% if bookings %}
+      <div class="tbl-wrap">
+        <table class="bt">
+          <thead>
+            <tr><th>#</th><th>Guest</th><th>Facility</th><th>Check-in</th><th>Check-out</th><th>Guests</th><th>Total</th><th>Status</th><th>Update</th></tr>
+          </thead>
+          <tbody>
+            {% for booking in bookings %}
+            <tr>
+              <td><a href="/booking/{{ booking.id }}/" class="id-lnk">#{{ booking.id }}</a></td>
+              <td>
+                <div class="g-cell">
+                  <div class="g-av">{{ booking.guest_name|first|upper }}</div>
+                  <div><div class="g-name">{{ booking.guest_name }}</div><div class="g-email">{{ booking.guest_email }}</div></div>
+                </div>
+              </td>
+              <td>{{ booking.room.name }}</td>
+              <td>{{ booking.check_in|date:"M d, Y" }}</td>
+              <td>{{ booking.check_out|date:"M d, Y" }}</td>
+              <td>{{ booking.guests }}</td>
+              <td class="g-price">Php {{ booking.total_price|floatformat:2 }}</td>
+              <td><span class="bdg bdg-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+              <td>
+                <form method="post" action="/booking/{{ booking.id }}/update-status/" class="if">
+                  {% csrf_token %}
+                  <select name="status" class="ss">
+                    {% for val, label in booking.STATUS_CHOICES %}
+                      <option value="{{ val }}" {% if booking.status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="bs">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty" style="padding:3rem">No bookings yet.</div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const sb = document.getElementById('sb');
+  document.getElementById('hbg').addEventListener('click', () => sb.classList.toggle('open'));
+  document.addEventListener('click', e => {
+    if (window.innerWidth <= 768 && !sb.contains(e.target) && !document.getElementById('hbg').contains(e.target))
+      sb.classList.remove('open');
+  });
+</script>
+</body>
+</html>

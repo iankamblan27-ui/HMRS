@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="House of Marley Garden Resort & Leisure - Cottages, Rooms, Gazebo, Karaoke in Tupi, South Cotabato">
+    <title>{% block title %}House of Marley Garden Resort & Leisure{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=3">
+    <link rel="stylesheet" href="/static/css/chatbot.css?v=6">
+    <link rel="icon" href="/static/img/favicon.jpg" type="image/jpeg">
+    <link rel="shortcut icon" href="/static/img/favicon.jpg" type="image/jpeg">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <img src="/static/img/favicon.jpg" alt="House of Marley" class="logo-img">
+                <div class="logo-text">
+                    <span class="logo-main">House of Marley</span>
+                    <span class="logo-sub">Garden Resort & Leisure</span>
+                </div>
+            </a>
+
+            <!-- Mobile menu button -->
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/">Home</a></li>
+                <li><a href="/rooms/">Facilities</a></li>
+                <li><a href="/about/">About</a></li>
+                <li><a href="/contact/">Contact</a></li>
+                <li><a href="/availability/" class="nav-avail-btn">Check Availability</a></li>
+                {% if user.is_authenticated %}
+                    <!-- Profile Dropdown -->
+                    <li class="profile-dropdown" id="profileDropdown">
+                        <button class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
+                            <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
+                            <svg class="profile-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="profile-menu" id="profileMenu" role="menu">
+                            <div class="profile-menu-header">
+                                <div class="profile-menu-name">{{ user.get_full_name|default:user.username }}</div>
+                                <div class="profile-menu-email">{{ user.email }}</div>
+                            </div>
+                            <div class="profile-menu-divider"></div>
+                            {% if user.is_staff %}
+                                <a href="/panel/" class="profile-menu-item" role="menuitem">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                                    Admin Panel
+                                </a>
+                                <a href="/panel/bookings/" class="profile-menu-item" role="menuitem">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                    Manage Bookings
+                                </a>
+                                <a href="/panel/customers/" class="profile-menu-item" role="menuitem">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    Customers
+                                </a>
+                            {% else %}
+                                <a href="/dashboard/" class="profile-menu-item" role="menuitem">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    My Reservations
+                                </a>
+                                <a href="/rooms/" class="profile-menu-item" role="menuitem">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                                    Browse Facilities
+                                </a>
+                            {% endif %}
+                            <div class="profile-menu-divider"></div>
+                            <a href="/logout/" class="profile-menu-item profile-menu-logout" role="menuitem">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                                Sign Out
+                            </a>
+                        </div>
+                    </li>
+                {% else %}
+                    <li><a href="/login/" class="login-link">Sign In</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section" id="about">
+                    <h3>House of Marley Garden Resort</h3>
+                    <p>Experience luxury in tropical paradise at Tupi, South Cotabato</p>
+                </div>
+                <div class="footer-section" id="contact">
+                    <h4>Contact</h4>
+                    <p>📞 09399021473</p>
+                    <p>📍 National Highway corner Salada St., Brgy. Poblacion, Tupi, South Cotabato</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Follow Us</h4>
+                    <p>🌐 Social Media Links</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 House of Marley Garden Resort & Leisure. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+    <script src="/static/js/chatbot.js?v=13"></script>
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('mobile-active');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const navLinks = document.getElementById('navLinks');
+            const mobileBtn = document.querySelector('.mobile-menu-btn');
+            if (!navLinks.contains(event.target) && !mobileBtn.contains(event.target)) {
+                navLinks.classList.remove('mobile-active');
+            }
+        });
+
+        // Profile dropdown
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        if (profileBtn) {
+            profileBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const isOpen = profileDropdown.classList.toggle('open');
+                profileBtn.setAttribute('aria-expanded', isOpen);
+            });
+
+            document.addEventListener('click', function(e) {
+                if (profileDropdown && !profileDropdown.contains(e.target)) {
+                    profileDropdown.classList.remove('open');
+                    profileBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            // Close on Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && profileDropdown.classList.contains('open')) {
+                    profileDropdown.classList.remove('open');
+                    profileBtn.setAttribute('aria-expanded', 'false');
+                    profileBtn.focus();
+                }
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

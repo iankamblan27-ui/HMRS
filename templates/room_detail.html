@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% block title %}{{ room.name }} - House of Marley Garden Resort{% endblock %}
+
+{% block content %}
+
+<!-- Back nav -->
+<div class="rd-back-bar">
+  <div class="container">
+    <a href="/rooms/" class="rd-back-link">← Back to Facilities</a>
+  </div>
+</div>
+
+<section class="rd-section">
+  <div class="container">
+
+    <!-- Top: Image + Info -->
+    <div class="rd-top">
+
+      <!-- Image -->
+      <div class="rd-img-wrap">
+        {% if room.image %}
+          <img src="{{ room.image.url }}" alt="{{ room.name }}" class="rd-img">
+        {% elif room.room_type == 'cottage' %}
+          <img src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=900&q=80" alt="{{ room.name }}" class="rd-img">
+        {% elif room.room_type == 'big_kubo' %}
+          <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=900&q=80" alt="{{ room.name }}" class="rd-img">
+        {% elif room.room_type == 'gazebo' %}
+          <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=80" alt="{{ room.name }}" class="rd-img">
+        {% elif room.room_type == 'single_room' %}
+          <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=900&q=80" alt="{{ room.name }}" class="rd-img">
+        {% elif room.room_type == 'twin_bed' %}
+          <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=900&q=80" alt="{{ room.name }}" class="rd-img">
+        {% elif room.room_type == 'family_room' %}
+          <img src="https://images.unsplash.com/photo-1586105251261-72a756497a11?w=900&q=80" alt="{{ room.name }}" class="rd-img">
+        {% elif room.room_type == 'karaoke' %}
+          <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=900&q=80" alt="{{ room.name }}" class="rd-img">
+        {% else %}
+          <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900&q=80" alt="{{ room.name }}" class="rd-img">
+        {% endif %}
+        <div class="rd-img-badge">{{ room.get_room_type_display }}</div>
+      </div>
+
+      <!-- Info -->
+      <div class="rd-info">
+        <span class="rd-type-tag">{{ room.get_room_type_display }}</span>
+        <h1 class="rd-title">{{ room.name }}</h1>
+        <p class="rd-desc">{{ room.description }}</p>
+
+        <!-- Price box -->
+        <div class="rd-price-box">
+          <div class="rd-price-main">
+            <span class="rd-price-label">Rate</span>
+            <span class="rd-price-val">Php {{ room.price_per_night|floatformat:2 }}</span>
+          </div>
+          <div class="rd-price-cap">
+            <span class="rd-price-label">Capacity</span>
+            <span class="rd-price-val">👥 {{ room.capacity }} pax</span>
+          </div>
+        </div>
+
+        {% if room.room_type == 'single_room' or room.room_type == 'twin_bed' or room.room_type == 'family_room' %}
+        <div class="rd-notice rd-notice-warn">⚠️ Excess person: Php 250 per head</div>
+        {% endif %}
+        {% if room.room_type == 'gazebo' %}
+        <div class="rd-notice rd-notice-info">ℹ️ Day Rate: 8AM–4PM &nbsp;|&nbsp; Night Rate: 3PM–8PM</div>
+        {% endif %}
+
+        <!-- Amenities -->
+        {% if amenities %}
+        <div class="rd-amenities">
+          <div class="rd-amenities-title">Inclusions</div>
+          <div class="rd-amenities-grid">
+            {% for amenity in amenities %}
+            <div class="rd-amenity-item">
+              <span class="rd-amenity-check">✓</span> {{ amenity }}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Reservation Form -->
+    <div class="rd-form-wrap">
+      <div class="rd-form-header">
+        <h2>Make a Reservation</h2>
+        <p>Fill in your details and select your dates below</p>
+      </div>
+
+      {% if user.is_authenticated %}
+      <form id="bookingForm" class="rd-form">
+        {% csrf_token %}
+        <input type="hidden" id="roomId" value="{{ room.id }}">
+        <input type="hidden" id="pricePerNight" value="{{ room.price_per_night }}">
+        <input type="hidden" id="checkIn" name="check_in">
+        <input type="hidden" id="checkOut" name="check_out">
+
+        <div class="rd-form-grid">
+          <div class="rd-field">
+            <label for="guestName">Full Name</label>
+            <input type="text" id="guestName" value="{{ user.first_name }} {{ user.last_name }}" required>
+          </div>
+          <div class="rd-field">
+            <label for="guestEmail">Email Address</label>
+            <input type="email" id="guestEmail" value="{{ user.email }}" required>
+          </div>
+          <div class="rd-field">
+            <label for="guestPhone">Phone Number</label>
+            <input type="tel" id="guestPhone" placeholder="09XXXXXXXXX" required>
+          </div>
+          <div class="rd-field">
+            <label for="guests">Number of Guests</label>
+            <input type="number" id="guests" min="1" max="{{ room.capacity }}" value="1" required>
+          </div>
+        </div>
+
+        <!-- Calendar -->
+        <div class="rd-field rd-field-full">
+          <label>Select Your Dates</label>
+          <div class="calendar-wrapper">
+            <div class="cal-steps" id="calSteps">
+              <div class="cal-step active" id="stepCheckin">
+                <div class="cal-step-num">1</div>
+                <div>
+                  <div class="cal-step-label">Check-in</div>
+                  <div class="cal-step-val" id="stepCheckinVal">Click a date</div>
+                </div>
+              </div>
+              <div class="cal-step" id="stepCheckout">
+                <div class="cal-step-num">2</div>
+                <div>
+                  <div class="cal-step-label">Check-out</div>
+                  <div class="cal-step-val" id="stepCheckoutVal">Pick after check-in</div>
+                </div>
+              </div>
+            </div>
+            <div class="calendar-header">
+              <button type="button" class="cal-nav" id="calPrev">&#8249;</button>
+              <div class="cal-months-display" id="calMonthsDisplay"></div>
+              <button type="button" class="cal-nav" id="calNext">&#8250;</button>
+            </div>
+            <div class="calendar-grids" id="calendarGrids"></div>
+            <div class="cal-legend">
+              <span class="leg-item"><span class="leg-dot leg-today"></span> Today</span>
+              <span class="leg-item"><span class="leg-dot leg-selected"></span> Selected</span>
+              <span class="leg-item"><span class="leg-dot leg-range"></span> Stay range</span>
+              <span class="leg-item"><span class="leg-dot leg-booked"></span> Unavailable</span>
+            </div>
+            <div class="cal-selected-dates" id="calSelectedDates">
+              <span id="calCheckInLabel">Check-in: —</span>
+              <span class="cal-arrow">→</span>
+              <span id="calCheckOutLabel">Check-out: —</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rd-field rd-field-full">
+          <label for="specialRequests">Special Requests <span style="font-weight:400;color:#9ca3af">(Optional)</span></label>
+          <textarea id="specialRequests" rows="3" placeholder="Any special arrangements or requests..."></textarea>
+        </div>
+
+        <!-- Total + Submit -->
+        <div class="rd-total-bar">
+          <div class="rd-total-label">Total Amount</div>
+          <div class="rd-total-val">Php <span id="totalPrice">0.00</span></div>
+        </div>
+
+        <button type="submit" class="rd-submit-btn">Confirm Reservation</button>
+      </form>
+      <div id="bookingMessage"></div>
+
+      {% else %}
+      <div class="rd-auth-gate">
+        <div class="rd-auth-icon">🔐</div>
+        <h3>Sign In to Reserve</h3>
+        <p>You need an account to make a reservation for <strong>{{ room.name }}</strong>.</p>
+        <div class="rd-auth-btns">
+          <a href="/login/?next={{ request.path }}" class="rd-btn-signin">Sign In</a>
+          <a href="/register/" class="rd-btn-register">Create Account</a>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+  </div>
+</section>
+
+<style>
+.rd-back-bar{background:#f8f9fb;padding:.75rem 0;border-bottom:1px solid #eee}
+.rd-back-link{font-size:.85rem;font-weight:600;color:#2c5f7f;text-decoration:none}
+.rd-back-link:hover{text-decoration:underline}
+
+.rd-section{padding:2.5rem 0 4rem;background:#f8f9fb}
+
+/* Top grid */
+.rd-top{display:grid;grid-template-columns:1.1fr 1fr;gap:2.5rem;margin-bottom:2.5rem;align-items:start}
+
+/* Image */
+.rd-img-wrap{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.rd-img{width:100%;height:440px;object-fit:cover;display:block}
+.rd-img-badge{position:absolute;bottom:16px;left:16px;background:rgba(44,95,127,.9);color:#fff;font-size:.75rem;font-weight:700;padding:.35rem .85rem;border-radius:20px;backdrop-filter:blur(4px)}
+
+/* Info */
+.rd-type-tag{display:inline-block;background:#e0f0ff;color:#2c5f7f;font-size:.72rem;font-weight:700;padding:.3rem .8rem;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.75rem}
+.rd-title{font-size:1.9rem;font-weight:800;color:#1a3a4f;margin-bottom:.75rem;line-height:1.2}
+.rd-desc{font-size:.92rem;color:#6b7280;line-height:1.7;margin-bottom:1.25rem}
+
+.rd-price-box{display:flex;gap:1rem;margin-bottom:1rem}
+.rd-price-main,.rd-price-cap{background:#fff;border-radius:12px;padding:.85rem 1.1rem;flex:1;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.rd-price-label{display:block;font-size:.68rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.25rem}
+.rd-price-val{font-size:1.15rem;font-weight:800;color:#1a3a4f}
+
+.rd-notice{padding:.6rem 1rem;border-radius:8px;font-size:.85rem;font-weight:500;margin-bottom:1rem}
+.rd-notice-warn{background:#fffbeb;color:#d97706;border:1px solid #fde68a}
+.rd-notice-info{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+
+.rd-amenities{margin-top:1.25rem}
+.rd-amenities-title{font-size:.78rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.75rem}
+.rd-amenities-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.rd-amenity-item{font-size:.85rem;color:#444;display:flex;align-items:center;gap:.4rem}
+.rd-amenity-check{color:#16a34a;font-weight:700;flex-shrink:0}
+
+/* Form */
+.rd-form-wrap{background:#fff;border-radius:18px;padding:2rem 2.25rem;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.rd-form-header{margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid #f3f4f6}
+.rd-form-header h2{font-size:1.3rem;font-weight:800;color:#1a3a4f;margin-bottom:.25rem}
+.rd-form-header p{font-size:.85rem;color:#9ca3af}
+
+.rd-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.rd-field{display:flex;flex-direction:column;gap:.4rem}
+.rd-field-full{grid-column:1/-1;margin-bottom:1rem}
+.rd-field label{font-size:.75rem;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.4px}
+.rd-field input,.rd-field textarea{padding:.7rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.9rem;background:#fafafa;color:#1a3a4f;transition:border-color .2s,box-shadow .2s;font-family:inherit}
+.rd-field input:focus,.rd-field textarea:focus{outline:none;border-color:#2c5f7f;box-shadow:0 0 0 3px rgba(44,95,127,.1);background:#fff}
+.rd-field textarea{resize:vertical;min-height:80px}
+
+.rd-total-bar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#f0f7ff,#e8f4fb);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;border:1px solid #dbeafe}
+.rd-total-label{font-size:.85rem;font-weight:600;color:#555}
+.rd-total-val{font-size:1.3rem;font-weight:800;color:#2c5f7f}
+
+.rd-submit-btn{width:100%;padding:1rem;background:linear-gradient(135deg,#2c5f7f,#1e4460);color:#fff;border:none;border-radius:11px;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .2s,transform .2s;font-family:inherit}
+.rd-submit-btn:hover{opacity:.92;transform:translateY(-1px)}
+.rd-submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+/* Auth gate */
+.rd-auth-gate{text-align:center;padding:3rem 2rem;background:#f9fafb;border-radius:14px;border:2px dashed #e5e7eb}
+.rd-auth-icon{font-size:3rem;margin-bottom:1rem}
+.rd-auth-gate h3{font-size:1.2rem;font-weight:800;color:#1a3a4f;margin-bottom:.5rem}
+.rd-auth-gate p{font-size:.9rem;color:#6b7280;margin-bottom:1.5rem}
+.rd-auth-btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+.rd-btn-signin{padding:.75rem 2rem;background:linear-gradient(135deg,#2c5f7f,#1e4460);color:#fff;border-radius:9px;font-weight:700;font-size:.9rem;text-decoration:none;transition:opacity .2s}
+.rd-btn-signin:hover{opacity:.9}
+.rd-btn-register{padding:.75rem 2rem;background:#fff;color:#2c5f7f;border:2px solid #2c5f7f;border-radius:9px;font-weight:700;font-size:.9rem;text-decoration:none;transition:background .2s,color .2s}
+.rd-btn-register:hover{background:#2c5f7f;color:#fff}
+
+/* Booking message */
+#bookingMessage{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;font-size:.9rem;font-weight:500;text-align:center;display:none}
+#bookingMessage.success{display:block;background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+#bookingMessage.error{display:block;background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+
+@media(max-width:900px){
+  .rd-top{grid-template-columns:1fr}
+  .rd-img{height:300px}
+}
+@media(max-width:600px){
+  .rd-form-grid{grid-template-columns:1fr}
+  .rd-form-wrap{padding:1.25rem}
+  .rd-price-box{flex-direction:column}
+  .rd-amenities-grid{grid-template-columns:1fr}
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/booking.js"></script>
+{% endblock %}

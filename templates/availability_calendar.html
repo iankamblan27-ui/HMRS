@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% block title %}Availability — House of Marley{% endblock %}
+
+{% block content %}
+
+<!-- Page Hero Banner -->
+<div class="avc-hero">
+  <div class="avc-hero-overlay"></div>
+  <div class="container avc-hero-content">
+    <div class="avc-hero-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+    </div>
+    <h1 class="avc-hero-title">Availability Calendar</h1>
+    <p class="avc-hero-sub">See which dates are open and book your stay instantly</p>
+    <div class="avc-hero-actions">
+      <a href="/reserve/" class="avc-hero-btn-primary">Reserve Now</a>
+      <a href="/rooms/" class="avc-hero-btn-secondary">View Facilities</a>
+    </div>
+  </div>
+</div>
+
+<div class="avc-wrap">
+  <div class="container">
+
+    <!-- Legend -->
+    <div class="avc-legend">
+      <span class="avc-leg"><span class="avc-dot avc-available"></span> Available</span>
+      <span class="avc-leg"><span class="avc-dot avc-partial"></span> Partially Booked</span>
+      <span class="avc-leg"><span class="avc-dot avc-full"></span> Fully Booked</span>
+      <span class="avc-leg"><span class="avc-dot avc-blocked"></span> Closed</span>
+    </div>
+
+    <!-- Calendar Card -->
+    <div class="avc-card">
+
+      <!-- Month Nav -->
+      <div class="avc-nav">
+        <a href="?year={{ prev_year }}&month={{ prev_month }}" class="avc-nav-btn">‹</a>
+        <span class="avc-month-label">{{ month_name }}</span>
+        <a href="?year={{ next_year }}&month={{ next_month }}" class="avc-nav-btn">›</a>
+      </div>
+
+      <!-- Weekday headers -->
+      <div class="avc-grid avc-weekdays">
+        <div class="avc-wday">Mon</div>
+        <div class="avc-wday">Tue</div>
+        <div class="avc-wday">Wed</div>
+        <div class="avc-wday">Thu</div>
+        <div class="avc-wday">Fri</div>
+        <div class="avc-wday">Sat</div>
+        <div class="avc-wday">Sun</div>
+      </div>
+
+      <!-- Days -->
+      {% for week in weeks %}
+      <div class="avc-grid">
+        {% for cell in week %}
+          {% if cell %}
+            <div class="avc-day avc-{{ cell.status }}"
+               onclick="showDayDetail('{{ cell.date|date:'Y-m-d' }}', '{{ cell.date|date:'M d, Y' }}')"
+               {% if cell.status == 'blocked' %}title="Resort closed"
+               {% elif cell.status == 'full' %}title="Fully booked — click for details"
+               {% elif cell.status == 'past' %}title="Past date"
+               {% elif cell.status == 'partial' %}title="{{ cell.booked }} booking{{ cell.booked|pluralize }} — click for details"
+               {% else %}title="Available — click for details"{% endif %}>
+              <span class="avc-day-num {% if cell.date == today %}avc-today-num{% endif %}">{{ cell.date.day }}</span>
+              {% if cell.status == 'available' %}<span class="avc-day-hint">Open</span>
+              {% elif cell.status == 'partial' %}<span class="avc-day-hint">{{ cell.booked }} booked</span>
+              {% elif cell.status == 'full' %}<span class="avc-day-hint">Full</span>
+              {% elif cell.status == 'blocked' %}<span class="avc-day-hint">Closed</span>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="avc-day avc-empty"></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endfor %}
+
+    </div>
+
+    <!-- CTA -->
+    <div class="avc-cta">
+      <p>See a date you like? <a href="/reserve/">Make a reservation →</a></p>
+    </div>
+
+  </div>
+</div>
+
+<!-- Day Detail Modal -->
+<div class="avc-modal-overlay" id="avcModal" onclick="closeModal()" style="display:none">
+  <div class="avc-modal" onclick="event.stopPropagation()">
+    <div class="avc-modal-head">
+      <div>
+        <div class="avc-modal-date" id="avcModalDate"></div>
+        <div class="avc-modal-status" id="avcModalStatus"></div>
+      </div>
+      <button class="avc-modal-close" onclick="closeModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="avc-modal-body" id="avcModalBody"></div>
+  </div>
+</div>
+
+<script>
+const dayData = {{ day_data_json|safe }};
+
+function showDayDetail(dateStr, dateLabel) {
+  const data = dayData[dateStr];
+  if (!data) return;
+
+  document.getElementById('avcModalDate').textContent = dateLabel;
+
+  const statusMap = {
+    available: { label: 'All facilities available', color: '#16a34a' },
+    partial:   { label: 'Partially booked',         color: '#d97706' },
+    full:      { label: 'Fully booked',              color: '#dc2626' },
+    blocked:   { label: 'Resort closed',             color: '#9ca3af' },
+    past:      { label: 'Past date',                 color: '#9ca3af' },
+  };
+  const s = statusMap[data.status] || { label: data.status, color: '#555' };
+  const statusEl = document.getElementById('avcModalStatus');
+  statusEl.textContent = s.label;
+  statusEl.style.color = s.color;
+
+  const body = document.getElementById('avcModalBody');
+
+  if (data.blocked) {
+    body.innerHTML = `<div class="avc-modal-empty">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+      <p>The resort is closed on this date.</p>
+    </div>`;
+    document.getElementById('avcModal').style.display = 'flex';
+    return;
+  }
+
+  let html = '<div class="avc-fac-list">';
+  data.facilities.forEach(f => {
+    const pct     = f.total > 0 ? Math.round((f.booked / f.total) * 100) : 0;
+    const isFull  = f.available === 0;
+    const isLow   = f.available === 1;
+    const cls     = isFull ? 'full' : isLow ? 'low' : 'open';
+    const badge   = isFull ? 'Full' : `${f.available} available`;
+    const barClr  = isFull ? '#ef4444' : isLow ? '#f59e0b' : '#16a34a';
+    const capText = f.capacity ? `${f.capacity} pax` : '';
+    const meta    = [f.type, capText, `₱${Number(f.price).toLocaleString()}/night`].filter(Boolean).join(' · ');
+
+    html += `
+      <div class="avc-fac-item">
+        <div class="avc-fac-row1">
+          <span class="avc-fac-name">${f.name}</span>
+          <span class="avc-fac-badge avc-badge-${cls}">${badge}</span>
+        </div>
+        <div class="avc-fac-meta">${meta}</div>
+        <div class="avc-fac-track">
+          <div class="avc-fac-fill" style="width:${pct}%;background:${barClr}"></div>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+
+  const anyAvail = data.facilities.some(f => f.available > 0);
+  if (anyAvail && data.status !== 'past') {
+    html += `<a href="/reserve/?date=${dateStr}" class="avc-modal-cta">Book for this date →</a>`;
+  }
+
+  body.innerHTML = html;
+  document.getElementById('avcModal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('avcModal').style.display = 'none';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+<style>
+.avc-available,.avc-partial,.avc-full,.avc-blocked{cursor:pointer}
+.avc-available:hover{background:#f0fdf4;box-shadow:inset 0 0 0 2px #16a34a}
+.avc-partial:hover{background:#fef3c7;box-shadow:inset 0 0 0 2px #f59e0b}
+.avc-full:hover{background:#fee2e2;box-shadow:inset 0 0 0 2px #ef4444}
+.avc-blocked:hover{background:#f3f4f6;box-shadow:inset 0 0 0 2px #d1d5db}
+
+/* Modal */
+.avc-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+.avc-modal{background:#fff;border-radius:18px;width:100%;max-width:420px;max-height:82vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.avc-modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:1.25rem 1.35rem 1rem;border-bottom:1px solid #f3f4f6;position:sticky;top:0;background:#fff;z-index:1}
+.avc-modal-date{font-size:1.05rem;font-weight:800;color:#1a3a4f}
+.avc-modal-status{font-size:.75rem;font-weight:700;margin-top:.2rem}
+.avc-modal-close{background:none;border:none;cursor:pointer;color:#9ca3af;padding:.3rem;border-radius:7px;display:flex;align-items:center;transition:background .15s}
+.avc-modal-close:hover{background:#f3f4f6;color:#555}
+.avc-modal-body{padding:1.1rem 1.35rem 1.35rem}
+.avc-modal-empty{text-align:center;padding:2rem;color:#9ca3af}
+.avc-modal-empty p{font-size:.85rem;margin-top:.65rem}
+
+/* Facility list */
+.avc-fac-list{display:flex;flex-direction:column;gap:.6rem}
+.avc-fac-item{padding:.85rem 1rem;border-radius:11px;background:#f9fafb;border:1px solid #e5e7eb}
+.avc-fac-row1{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.25rem}
+.avc-fac-name{font-size:.875rem;font-weight:700;color:#1a3a4f}
+.avc-fac-badge{font-size:.65rem;font-weight:700;padding:.2rem .6rem;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.avc-badge-open{background:#dcfce7;color:#16a34a}
+.avc-badge-low{background:#fef9c3;color:#b45309}
+.avc-badge-full{background:#fee2e2;color:#dc2626}
+.avc-fac-meta{font-size:.7rem;color:#9ca3af;margin-bottom:.55rem}
+.avc-fac-track{height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden}
+.avc-fac-fill{height:100%;border-radius:3px;transition:width .3s}
+
+/* CTA */
+.avc-modal-cta{display:block;text-align:center;margin-top:1.1rem;padding:.85rem;background:linear-gradient(135deg,#2c5f7f,#1e4460);color:#fff;border-radius:11px;font-size:.875rem;font-weight:700;text-decoration:none;transition:opacity .2s}
+.avc-modal-cta:hover{opacity:.9}
+</style>
+
+<style>
+/* Hero Banner */
+.avc-hero{position:relative;background:url('/static/img/bg.png') center/cover no-repeat;padding:8rem 0 3.5rem;text-align:center;overflow:hidden}
+.avc-hero-overlay{position:absolute;inset:0;background:linear-gradient(160deg,rgba(26,58,79,.88),rgba(44,95,127,.78))}
+.avc-hero-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.85rem}
+.avc-hero-icon{width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:.25rem}
+.avc-hero-title{font-size:2.25rem;font-weight:800;color:#fff;margin:0;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.avc-hero-sub{font-size:1rem;color:rgba(255,255,255,.82);margin:0;max-width:420px}
+.avc-hero-actions{display:flex;gap:.85rem;margin-top:.5rem;flex-wrap:wrap;justify-content:center}
+.avc-hero-btn-primary{padding:.75rem 1.75rem;background:#fff;color:#1a3a4f;border-radius:10px;font-size:.9rem;font-weight:700;text-decoration:none;transition:opacity .2s;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.avc-hero-btn-primary:hover{opacity:.92}
+.avc-hero-btn-secondary{padding:.75rem 1.75rem;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;font-size:.9rem;font-weight:600;text-decoration:none;transition:background .2s}
+.avc-hero-btn-secondary:hover{background:rgba(255,255,255,.25)}
+
+.avc-wrap{padding:2.5rem 0 4rem;background:#f4f6f9;min-height:60vh}
+
+/* Legend */
+.avc-legend{display:flex;gap:1.25rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.avc-leg{display:flex;align-items:center;gap:.45rem;font-size:.8rem;color:#6b7280;font-weight:500}
+.avc-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.avc-dot.avc-available{background:#16a34a}
+.avc-dot.avc-partial{background:#f59e0b}
+.avc-dot.avc-full{background:#ef4444}
+.avc-dot.avc-blocked{background:#9ca3af}
+
+/* Card */
+.avc-card{background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(0,0,0,.07);overflow:hidden}
+
+/* Nav */
+.avc-nav{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.5rem;border-bottom:1px solid #f3f4f6}
+.avc-nav-btn{width:34px;height:34px;border-radius:8px;background:#f3f4f6;border:none;font-size:1.2rem;color:#555;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background .15s}
+.avc-nav-btn:hover{background:#e5e7eb}
+.avc-month-label{font-size:1.1rem;font-weight:800;color:#1a3a4f}
+
+/* Grid */
+.avc-grid{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid #f3f4f6}
+.avc-grid:last-child{border-bottom:none}
+.avc-weekdays{background:#fafafa}
+.avc-wday{padding:.6rem;text-align:center;font-size:.68rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px}
+
+/* Day cells */
+.avc-day{min-height:80px;padding:.65rem .75rem;border-right:1px solid #f3f4f6;display:flex;flex-direction:column;gap:.3rem;text-decoration:none;transition:background .15s,box-shadow .15s;position:relative}
+.avc-day:last-child{border-right:none}
+.avc-empty{background:#fafafa;cursor:default}
+
+/* Status colours */
+.avc-available{background:#fff;cursor:pointer}
+.avc-available:hover{background:#f0fdf4;box-shadow:inset 0 0 0 2px #16a34a}
+.avc-partial{background:#fffbeb;cursor:pointer}
+.avc-partial:hover{background:#fef3c7;box-shadow:inset 0 0 0 2px #f59e0b}
+.avc-full{background:#fef2f2;cursor:not-allowed}
+.avc-blocked{background:#f9fafb;cursor:not-allowed}
+.avc-past{background:#fafafa;cursor:default;opacity:.5}
+
+/* Day number */
+.avc-day-num{font-size:.85rem;font-weight:700;color:#9ca3af;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0}
+.avc-available .avc-day-num{color:#374151}
+.avc-partial .avc-day-num{color:#374151}
+.avc-full .avc-day-num{color:#ef4444}
+.avc-blocked .avc-day-num{color:#9ca3af}
+.avc-today-num{background:#2c5f7f!important;color:#fff!important}
+
+/* Hint text */
+.avc-day-hint{font-size:.65rem;font-weight:600;padding:.15rem .45rem;border-radius:4px;width:fit-content}
+.avc-available .avc-day-hint{background:#dcfce7;color:#16a34a}
+.avc-partial .avc-day-hint{background:#fef9c3;color:#b45309}
+.avc-full .avc-day-hint{background:#fee2e2;color:#dc2626}
+.avc-blocked .avc-day-hint{background:#f3f4f6;color:#9ca3af}
+
+/* CTA */
+.avc-cta{text-align:center;margin-top:1.5rem;font-size:.9rem;color:#9ca3af}
+.avc-cta a{color:#2c5f7f;font-weight:700;text-decoration:none}
+.avc-cta a:hover{text-decoration:underline}
+
+@media(max-width:600px){
+  .avc-day{min-height:56px;padding:.45rem}
+  .avc-day-hint{display:none}
+  .avc-day-num{font-size:.75rem;width:22px;height:22px}
+}
+</style>
+{% endblock %}

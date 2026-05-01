@@ -1,0 +1,216 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Booking #{{ booking.id }}{% endblock %}
+{% block nav_bookings %}on{% endblock %}
+{% block breadcrumb %}<span>/</span><a href="/panel/bookings/">Bookings</a><span>/</span><span>#{{ booking.id }}</span>{% endblock %}
+
+{% block content %}
+<div class="page-hd">
+  <div>
+    <div class="page-title">Booking #{{ booking.id }}</div>
+    <div class="page-sub">{{ booking.guest_name }} — {{ booking.room.name }}</div>
+  </div>
+  <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+    <a href="/panel/bookings/" class="btn btn-secondary btn-sm">← Back</a>
+    <a href="/booking/{{ booking.id }}/pass/" class="btn btn-primary btn-sm">
+      {% if booking.status == 'confirmed' %}View Pass{% else %}Preview Pass{% endif %}
+    </a>
+  </div>
+</div>
+
+<!-- Status pill -->
+<div class="bdg bdg-{{ booking.status }}" style="display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .9rem;border-radius:8px;margin-bottom:1rem;font-size:.75rem">
+  <span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block"></span>
+  {{ booking.get_status_display }} — Booking #{{ booking.id }}
+</div>
+
+<div class="detail-grid">
+
+  <!-- LEFT -->
+  <div style="display:flex;flex-direction:column;gap:.85rem">
+
+    <!-- Guest -->
+    <div class="card">
+      <div class="card-title">👤 Guest</div>
+      <div class="info-grid">
+        <div class="info-item"><span class="info-lbl">Name</span><span class="info-val">{{ booking.guest_name }}</span></div>
+        <div class="info-item"><span class="info-lbl">Email</span><span class="info-val">{{ booking.guest_email }}</span></div>
+        <div class="info-item"><span class="info-lbl">Phone</span><span class="info-val">{{ booking.guest_phone }}</span></div>
+        <div class="info-item"><span class="info-lbl">Guests</span><span class="info-val">{{ booking.guests }} pax</span></div>
+      </div>
+    </div>
+
+    <!-- Booking -->
+    <div class="card">
+      <div class="card-title">🏡 Booking Details</div>
+      <div class="info-grid">
+        <div class="info-item"><span class="info-lbl">Facility</span><span class="info-val">{{ booking.room.name }}</span></div>
+        <div class="info-item"><span class="info-lbl">Type</span><span class="info-val">{{ booking.room.get_room_type_display }}</span></div>
+        <div class="info-item"><span class="info-lbl">Check-in</span><span class="info-val">{{ booking.check_in|date:"M d, Y" }}</span></div>
+        <div class="info-item"><span class="info-lbl">Check-out</span><span class="info-val">{{ booking.check_out|date:"M d, Y" }}</span></div>
+        <div class="info-item"><span class="info-lbl">Price</span><span class="info-val">₱{{ booking.total_price|floatformat:2 }}</span></div>
+        <div class="info-item"><span class="info-lbl">Discount</span><span class="info-val">₱{{ booking.admin_discount|floatformat:2 }}</span></div>
+        <div class="info-item"><span class="info-lbl">Final</span><span class="info-val price">₱{{ booking.total_price|floatformat:2 }}</span></div>
+        <div class="info-item">
+          <span class="info-lbl">Payment Method</span>
+          {% with pay=booking.payments.first %}
+            {% if pay and pay.paymongo_session_id %}
+              <span style="display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:700;color:#2563eb">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                GCash / Card (PayMongo)
+              </span>
+            {% else %}
+              <span style="display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:700;color:#16a34a">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg>
+                Cash at Resort
+              </span>
+            {% endif %}
+          {% endwith %}
+        </div>
+        <div class="info-item"><span class="info-lbl">Booked On</span><span class="info-val">{{ booking.created_at|date:"M d, Y H:i" }}</span></div>
+      </div>
+      {% if booking.special_requests %}
+      <div style="margin-top:.85rem;padding-top:.85rem;border-top:1px solid var(--border)">
+        <div class="info-lbl" style="margin-bottom:.35rem">Special Requests</div>
+        <div style="background:#f9fafb;border-radius:7px;padding:.6rem .85rem;font-size:.78rem;color:#555;line-height:1.6">{{ booking.special_requests }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if booking.admin_notes %}
+    <div class="card">
+      <div class="card-title">📝 Admin Notes</div>
+      <div style="background:#f9fafb;border-radius:7px;padding:.6rem .85rem;font-size:.78rem;color:#555;line-height:1.6">{{ booking.admin_notes }}</div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- RIGHT -->
+  <div style="display:flex;flex-direction:column;gap:.85rem">
+
+    <!-- Manage form -->
+    <div class="card">
+      <div class="card-title">⚙️ Manage</div>
+      <form method="post">
+        {% csrf_token %}
+        <div style="display:flex;flex-direction:column;gap:.75rem">
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-control">
+              {% for val, label in status_choices %}
+                <option value="{{ val }}"
+                  {% if booking.status == val %}selected{% endif %}
+                  {% if val != booking.status and val not in allowed_next %}disabled{% endif %}>
+                  {{ label }}{% if val != booking.status and val not in allowed_next %} (not allowed){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+            {% if booking.status == 'confirmed' %}
+            <div style="font-size:.65rem;color:#d97706;margin-top:.3rem">⚠️ Confirmed bookings can only be marked Completed or Cancelled.</div>
+            {% elif booking.status == 'completed' or booking.status == 'cancelled' %}
+            <div style="font-size:.65rem;color:#9ca3af;margin-top:.3rem">This booking is closed and cannot be changed.</div>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Admin Discount (₱)</label>
+            <input type="number" name="admin_discount" class="form-control" value="{{ booking.admin_discount }}" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea name="admin_notes" class="form-control" rows="2" placeholder="Internal notes…">{{ booking.admin_notes }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%"
+            {% if not allowed_next %}disabled title="No further changes allowed"{% endif %}>
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="card">
+      <div class="card-title">Quick Actions</div>
+      <div style="display:flex;flex-direction:column;gap:.4rem">
+        {% for val, label in status_choices %}
+          {% if val in allowed_next %}
+          <button type="button" 
+                  onclick="quickUpdateStatus('{{ val }}', '{{ label }}')" 
+                  class="btn btn-sm {% if val == 'confirmed' %}btn-success{% elif val == 'cancelled' %}btn-danger{% elif val == 'completed' %}btn-primary{% else %}btn-secondary{% endif %}" 
+                  style="width:100%;justify-content:flex-start">
+            {% if val == 'confirmed' %}✅{% elif val == 'cancelled' %}❌{% elif val == 'completed' %}🏁{% else %}⏳{% endif %}
+            Mark as {{ label }}
+          </button>
+          {% endif %}
+        {% endfor %}
+        {% if not allowed_next %}
+        <div style="font-size:.72rem;color:#9ca3af;text-align:center;padding:.5rem">No further actions available</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Pass -->
+    <div class="card">
+      <div class="card-title">🎫 Booking Pass</div>
+      {% if booking.status == 'confirmed' and booking.confirmation_code %}
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:7px;padding:.55rem .85rem;margin-bottom:.75rem">
+        <div style="font-size:.6rem;color:#15803d;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.2rem">Confirmation Code</div>
+        <div style="font-family:monospace;font-size:.95rem;font-weight:800;color:#166534;letter-spacing:2px">{{ booking.confirmation_code }}</div>
+      </div>
+      {% endif %}
+      <a href="/booking/{{ booking.id }}/pass/" target="_blank"
+         class="btn btn-sm {% if booking.status == 'confirmed' %}btn-primary{% else %}btn-secondary{% endif %}"
+         style="width:100%;justify-content:center">
+        {% if booking.status == 'confirmed' %}Open Pass{% else %}Preview Pass{% endif %}
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function quickUpdateStatus(newStatus, statusLabel) {
+  if (!confirm(`Mark this booking as ${statusLabel}?`)) return;
+  
+  const form = document.querySelector('form[method="post"]');
+  const statusInput = form.querySelector('select[name="status"]');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  
+  // Update form values
+  statusInput.value = newStatus;
+  
+  // Show loading state
+  const originalText = submitBtn.innerHTML;
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite"></span> Updating...';
+  
+  // Submit via AJAX
+  const formData = new FormData(form);
+  
+  fetch(window.location.pathname, {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest'
+    }
+  })
+  .then(response => {
+    if (response.ok) {
+      // Reload to show updated status
+      window.location.reload();
+    } else {
+      throw new Error('Update failed');
+    }
+  })
+  .catch(error => {
+    alert('Failed to update booking status. Please try again.');
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalText;
+  });
+}
+</script>
+<style>
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}

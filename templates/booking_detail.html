@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% block title %}Booking #{{ booking.id }} - House of Marley Garden Resort{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>Booking #{{ booking.id }}</h1>
+    <p><a href="/dashboard/" style="color:white;text-decoration:underline;">← Back to Dashboard</a></p>
+  </div>
+</div>
+
+<section style="padding:2.5rem 0 4rem;">
+  <div class="container">
+    <div class="bd-wrap">
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="bd-alert bd-alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Status banner -->
+      <div class="bd-status-bar bd-status-{{ booking.status }}">
+        <span class="bd-status-dot"></span>
+        {{ booking.get_status_display }}
+      </div>
+
+      <!-- Two column layout -->
+      <div class="bd-grid">
+
+        <!-- Left: Guest + Booking info -->
+        <div class="bd-col-main">
+
+          <!-- Guest info card -->
+          <div class="bd-card">
+            <div class="bd-card-title">👤 Guest Information</div>
+            <div class="bd-info-grid">
+              <div class="bd-info-item">
+                <span class="bd-label">Full Name</span>
+                <span class="bd-val">{{ booking.guest_name }}</span>
+              </div>
+              <div class="bd-info-item">
+                <span class="bd-label">Email</span>
+                <span class="bd-val">{{ booking.guest_email }}</span>
+              </div>
+              <div class="bd-info-item">
+                <span class="bd-label">Phone</span>
+                <span class="bd-val">{{ booking.guest_phone }}</span>
+              </div>
+              <div class="bd-info-item">
+                <span class="bd-label">Number of Guests</span>
+                <span class="bd-val">{{ booking.guests }} pax</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Booking info card -->
+          <div class="bd-card">
+            <div class="bd-card-title">🏡 Booking Information</div>
+            <div class="bd-info-grid">
+              <div class="bd-info-item">
+                <span class="bd-label">Facility</span>
+                <span class="bd-val">{{ booking.room.name }}</span>
+              </div>
+              <div class="bd-info-item">
+                <span class="bd-label">Type</span>
+                <span class="bd-val">{{ booking.room.get_room_type_display }}</span>
+              </div>
+              <div class="bd-info-item">
+                <span class="bd-label">Check-in</span>
+                <span class="bd-val">{{ booking.check_in|date:"M d, Y" }}</span>
+              </div>
+              <div class="bd-info-item">
+                <span class="bd-label">Check-out</span>
+                <span class="bd-val">{{ booking.check_out|date:"M d, Y" }}</span>
+              </div>
+              <div class="bd-info-item">
+                <span class="bd-label">Booked On</span>
+                <span class="bd-val">{{ booking.created_at|date:"M d, Y" }}</span>
+              </div>
+              <div class="bd-info-item">
+                <span class="bd-label">Total Price</span>
+                <span class="bd-val bd-price">Php {{ booking.total_price|floatformat:2 }}</span>
+              </div>
+            </div>
+          </div>
+
+          {% if booking.special_requests %}
+          <div class="bd-card">
+            <div class="bd-card-title">📝 Special Requests</div>
+            <p class="bd-requests">{{ booking.special_requests }}</p>
+          </div>
+          {% endif %}
+
+        </div>
+
+        <!-- Right: Status + Admin actions -->
+        <div class="bd-col-side">
+
+          <div class="bd-card">
+            <div class="bd-card-title">📋 Status</div>
+            <div class="bd-status-detail bd-status-{{ booking.status }}">
+              {{ booking.get_status_display }}
+            </div>
+            <div class="bd-status-hint">
+              {% if booking.status == 'pending' %}Your reservation is awaiting confirmation.
+              {% elif booking.status == 'confirmed' %}Your reservation is confirmed. See you soon!
+              {% elif booking.status == 'cancelled' %}This reservation has been cancelled.
+              {% elif booking.status == 'completed' %}Thank you for staying with us!
+              {% endif %}
+            </div>
+            {% if booking.status == 'confirmed' %}
+            <a href="/booking/{{ booking.id }}/pass/" class="bd-pass-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              View Booking Pass
+            </a>
+            {% endif %}
+          </div>
+
+          <!-- Payment -->
+          <div class="bd-card">
+            <div class="bd-card-title">💳 Payment</div>
+            {% if booking.payment_status == 'paid' %}
+              <div style="display:inline-flex;align-items:center;gap:.4rem;background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;border-radius:20px;padding:.35rem .85rem;font-size:.75rem;font-weight:700;margin-bottom:.75rem">
+                <span style="width:6px;height:6px;border-radius:50%;background:#16a34a;display:inline-block"></span>
+                Fully Paid
+              </div>
+            {% else %}
+              <div style="font-size:.8rem;color:#9ca3af;margin-bottom:.85rem">
+                {% if booking.payment_status == 'partial' %}Deposit paid. Balance remaining.
+                {% else %}Payment not yet received.{% endif %}
+              </div>
+              <a href="/payment/checkout/{{ booking.id }}/"
+                 style="display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem;background:#007bff;color:#fff;border-radius:9px;font-size:.82rem;font-weight:700;text-decoration:none;transition:opacity .15s"
+                 onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Pay with GCash
+              </a>
+            {% endif %}
+          </div>
+
+          {% if can_edit %}
+          <div class="bd-card">
+            <div class="bd-card-title">⚙️ Admin Actions</div>
+            <form method="post" action="/booking/{{ booking.id }}/update-status/">
+              {% csrf_token %}
+              <div class="bd-admin-form">
+                <select name="status" class="bd-select">
+                  {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if booking.status == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:.75rem;">Update Status</button>
+              </div>
+            </form>
+          </div>
+          {% endif %}
+
+          <a href="/dashboard/" class="bd-back-btn">← Back to Dashboard</a>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+.bd-wrap { max-width: 960px; margin: 0 auto; }
+
+.bd-alert {
+  padding: .85rem 1.25rem; border-radius: 10px;
+  margin-bottom: 1rem; font-size: .875rem; font-weight: 500;
+}
+.bd-alert-error   { background: #fef2f2; color: #dc2626; }
+.bd-alert-success { background: #f0fdf4; color: #16a34a; }
+
+/* Status banner */
+.bd-status-bar {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .75rem 1.25rem; border-radius: 10px;
+  font-weight: 700; font-size: .9rem; margin-bottom: 1.5rem;
+}
+.bd-status-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0;
+}
+.bd-status-pending   { background: #fffbeb; color: #d97706; }
+.bd-status-confirmed { background: #f0fdf4; color: #16a34a; }
+.bd-status-cancelled { background: #fef2f2; color: #dc2626; }
+.bd-status-completed { background: #eff6ff; color: #2563eb; }
+
+/* Grid */
+.bd-grid { display: grid; grid-template-columns: 1fr 280px; gap: 1.25rem; align-items: start; }
+
+/* Card */
+.bd-card {
+  background: #fff; border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  padding: 1.35rem 1.5rem; margin-bottom: 1.25rem;
+}
+.bd-card-title {
+  font-weight: 700; font-size: .95rem; color: #1a3a4f;
+  margin-bottom: 1rem; padding-bottom: .75rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+/* Info grid */
+.bd-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.bd-info-item { display: flex; flex-direction: column; gap: .2rem; }
+.bd-label { font-size: .7rem; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.bd-val   { font-size: .9rem; font-weight: 600; color: #1a3a4f; }
+.bd-price { color: #2c5f7f; font-size: 1.05rem; font-weight: 800; }
+
+.bd-requests {
+  background: #f9fafb; border-radius: 8px;
+  padding: .85rem 1rem; font-size: .875rem; color: #555; line-height: 1.6;
+}
+
+/* Side status */
+.bd-status-detail {
+  display: inline-block; padding: .4rem 1rem;
+  border-radius: 20px; font-size: .85rem; font-weight: 700;
+  margin-bottom: .6rem;
+}
+.bd-status-hint { font-size: .8rem; color: #9ca3af; line-height: 1.5; }
+
+/* Admin form */
+.bd-select {
+  width: 100%; padding: .6rem .85rem;
+  border: 1.5px solid #e5e7eb; border-radius: 8px;
+  font-size: .875rem; background: #fafafa; color: #333; cursor: pointer;
+}
+.bd-select:focus { outline: none; border-color: #2c5f7f; }
+
+/* Back button */
+.bd-back-btn {
+  display: block; text-align: center;
+  padding: .75rem; background: #f9fafb;
+  border-radius: 10px; font-size: .85rem;
+  font-weight: 600; color: #2c5f7f;
+  border: 1px solid #e5e7eb; transition: background .2s;
+}
+.bd-back-btn:hover { background: #f0f4ff; }
+
+/* Pass button */
+.bd-pass-btn {
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .75rem 1rem; background: #2c5f7f;
+  border-radius: 10px; font-size: .85rem;
+  font-weight: 600; color: #fff;
+  text-decoration: none; transition: background .2s;
+  margin-top: 1rem;
+}
+.bd-pass-btn:hover { background: #1e4460; }
+.bd-pass-btn svg { flex-shrink: 0; }
+
+@media (max-width: 768px) {
+  .bd-grid { grid-template-columns: 1fr; }
+  .bd-info-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}

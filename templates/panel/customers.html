@@ -1,0 +1,61 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Customers{% endblock %}
+{% block nav_customers %}on{% endblock %}
+{% block breadcrumb %}<span>/</span><a href="/panel/customers/">Customers</a>{% endblock %}
+
+{% block content %}
+<div class="page-hd">
+  <div>
+    <div class="page-title">Customers</div>
+    <div class="page-sub">{{ total }} registered guest{{ total|pluralize }}</div>
+  </div>
+</div>
+
+<form method="get" class="search-bar">
+  <div class="search-input-wrap">
+    <span class="search-ico">🔍</span>
+    <input type="text" name="q" value="{{ search }}" placeholder="Search by name or email…">
+  </div>
+  <button type="submit" class="btn btn-primary btn-sm">Search</button>
+  {% if search %}<a href="/panel/customers/" class="btn btn-secondary btn-sm">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+  {% if customer_data %}
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>Customer</th><th>Joined</th><th>Total Bookings</th><th>Total Spent</th><th>Last Booking</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for cd in customer_data %}
+        <tr>
+          <td>
+            <div class="g-cell">
+              <div class="g-av">{{ cd.user.first_name|first|upper }}{{ cd.user.last_name|first|upper }}</div>
+              <div>
+                <div class="g-name">{{ cd.user.get_full_name|default:cd.user.username }}</div>
+                <div class="g-email">{{ cd.user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:.8rem;color:var(--muted)">{{ cd.user.date_joined|date:"M d, Y" }}</td>
+          <td>
+            <span style="font-weight:700;color:var(--text)">{{ cd.total_bookings }}</span>
+            <span style="font-size:.72rem;color:var(--muted)"> booking{{ cd.total_bookings|pluralize }}</span>
+          </td>
+          <td style="font-weight:700;color:#7c3aed">Php {{ cd.total_spent|floatformat:2 }}</td>
+          <td style="font-size:.8rem;color:var(--muted)">
+            {% if cd.last_booking %}{{ cd.last_booking.created_at|date:"M d, Y" }}{% else %}—{% endif %}
+          </td>
+          <td><a href="/panel/customers/{{ cd.user.id }}/" class="btn btn-secondary btn-sm">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="ei">👥</div><p>No customers found{% if search %} for "{{ search }}"{% endif %}.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

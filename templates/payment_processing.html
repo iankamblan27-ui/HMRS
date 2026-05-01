@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Processing Payment...{% endblock %}
+
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;background:#f8f9fb;padding:2rem">
+  <div style="max-width:480px;width:100%;text-align:center">
+    <div style="background:#fff;border-radius:18px;padding:3rem 2rem;box-shadow:0 4px 20px rgba(0,0,0,.08)">
+      
+      <!-- Loading Animation -->
+      <div style="width:80px;height:80px;margin:0 auto 1.5rem;position:relative">
+        <div class="spinner"></div>
+      </div>
+
+      <h1 style="font-size:1.4rem;font-weight:800;color:#1a3a4f;margin-bottom:.75rem">
+        Setting Up Your Payment
+      </h1>
+      
+      <p style="font-size:.9rem;color:#6b7280;margin-bottom:2rem;line-height:1.6">
+        Please wait while we redirect you to our secure payment partner, PayMongo.
+      </p>
+
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:1.25rem;text-align:left;margin-bottom:1.5rem">
+        <div style="font-size:.8rem;font-weight:700;color:#1e40af;margin-bottom:.5rem">
+          💳 What happens next?
+        </div>
+        <ul style="font-size:.8rem;color:#1e40af;margin:0;padding-left:1.25rem;line-height:1.8">
+          <li>You'll be redirected to PayMongo's secure checkout</li>
+          <li>Choose GCash or Card payment</li>
+          <li>Complete your payment</li>
+          <li>Return here for confirmation</li>
+        </ul>
+      </div>
+
+      <div style="font-size:.75rem;color:#9ca3af;margin-top:1.5rem">
+        <strong style="color:#1a3a4f">Secure Payment by PayMongo</strong><br>
+        Your payment information is encrypted and secure
+      </div>
+
+      {% if error %}
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:1rem;margin-top:1.5rem;text-align:left">
+        <div style="font-size:.8rem;font-weight:700;color:#dc2626;margin-bottom:.3rem">
+          ⚠️ Payment Setup Failed
+        </div>
+        <div style="font-size:.75rem;color:#dc2626">
+          {{ error }}
+        </div>
+        <a href="/booking/{{ booking_id }}/" 
+           style="display:inline-block;margin-top:.75rem;padding:.5rem 1rem;background:#dc2626;color:#fff;border-radius:8px;font-size:.8rem;font-weight:600;text-decoration:none">
+          Return to Booking
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+.spinner {
+  width: 80px;
+  height: 80px;
+  border: 6px solid #e5e7eb;
+  border-top-color: #2c5f7f;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+
+{% if not error %}
+<script>
+// Auto-redirect after showing message
+setTimeout(function() {
+  window.location.href = "{{ checkout_url }}";
+}, 2000);
+</script>
+{% endif %}
+{% endblock %}

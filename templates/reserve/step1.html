@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% block title %}Reserve — Step 1{% endblock %}
+
+{% block content %}
+<div class="wiz-wrap">
+  <div class="container">
+
+    <!-- Progress Bar -->
+    <div class="wiz-progress">
+      <div class="wiz-step wiz-active">
+        <div class="wiz-dot"><span>1</span></div>
+        <div class="wiz-step-label">Facility & Dates</div>
+      </div>
+      <div class="wiz-line"></div>
+      <div class="wiz-step">
+        <div class="wiz-dot"><span>2</span></div>
+        <div class="wiz-step-label">Your Details</div>
+      </div>
+      <div class="wiz-line"></div>
+      <div class="wiz-step">
+        <div class="wiz-dot"><span>3</span></div>
+        <div class="wiz-step-label">Confirm</div>
+      </div>
+    </div>
+
+    <div class="wiz-layout">
+
+      <!-- MAIN -->
+      <div class="wiz-main">
+        <div class="wiz-card">
+          <div class="wiz-card-head">
+            <div class="wiz-card-icon">🏡</div>
+            <div>
+              <div class="wiz-card-title">Choose Facility & Dates</div>
+              <div class="wiz-card-sub">Select a facility then pick your check-in and check-out dates</div>
+            </div>
+          </div>
+
+          <form id="step1Form" method="post" action="/reserve/step2/">
+            {% csrf_token %}
+
+            <!-- Facility Grid -->
+            <div class="wiz-section">
+              <div class="wiz-section-label">Select Facility</div>
+              <div class="fac-grid" id="roomGrid">
+                {% for room in rooms %}
+                <div class="fac-card {% if selected_room_id == room.id|stringformat:'s' %}selected{% endif %}"
+                     data-id="{{ room.id }}" data-price="{{ room.price_per_night }}"
+                     data-capacity="{{ room.capacity }}" data-name="{{ room.name }}">
+                  <div class="fac-img">
+                    {% if room.image %}<img src="{{ room.image.url }}" alt="{{ room.name }}">
+                    {% elif room.room_type == 'cottage' %}<img src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=400&q=70" alt="">
+                    {% elif room.room_type == 'big_kubo' %}<img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=400&q=70" alt="">
+                    {% elif room.room_type == 'gazebo' %}<img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=400&q=70" alt="">
+                    {% elif room.room_type == 'single_room' %}<img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&q=70" alt="">
+                    {% elif room.room_type == 'twin_bed' %}<img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=400&q=70" alt="">
+                    {% elif room.room_type == 'family_room' %}<img src="https://images.unsplash.com/photo-1586105251261-72a756497a11?w=400&q=70" alt="">
+                    {% elif room.room_type == 'karaoke' %}<img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=400&q=70" alt="">
+                    {% else %}<img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400&q=70" alt="">{% endif %}
+                    <div class="fac-check">✓</div>
+                  </div>
+                  <div class="fac-info">
+                    <div class="fac-name">{{ room.name }}</div>
+                    <div class="fac-meta">{{ room.get_room_type_display }} · {{ room.capacity }} pax</div>
+                    <div class="fac-price">₱{{ room.price_per_night|floatformat:0 }}<span>/night</span></div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              <input type="hidden" name="room_id" id="roomId" required>
+            </div>
+
+            <!-- Guests -->
+            <div class="wiz-section">
+              <div class="wiz-section-label">Number of Guests</div>
+              <div class="guest-counter">
+                <button type="button" id="guestMinus" class="guest-btn">−</button>
+                <span id="guestVal">1</span>
+                <button type="button" id="guestPlus" class="guest-btn">+</button>
+              </div>
+              <input type="hidden" name="guests" id="guestsInput" value="1">
+              <div class="wiz-note" id="capacityNote"></div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="wiz-section">
+              <div class="wiz-section-label">Select Dates</div>
+              <div class="cal-box">
+                <!-- Date steps -->
+                <div class="cal-steps">
+                  <div class="cal-step active" id="stepCheckin">
+                    <div class="cal-step-dot"></div>
+                    <div>
+                      <div class="cal-step-lbl">Check-in</div>
+                      <div class="cal-step-val" id="stepCheckinVal">Select a date</div>
+                    </div>
+                  </div>
+                  <div class="cal-step-arrow">→</div>
+                  <div class="cal-step" id="stepCheckout">
+                    <div class="cal-step-dot"></div>
+                    <div>
+                      <div class="cal-step-lbl">Check-out</div>
+                      <div class="cal-step-val" id="stepCheckoutVal">Select after check-in</div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Month nav -->
+                <div class="cal-nav-bar">
+                  <button type="button" class="cal-nav-btn" id="calPrev">‹</button>
+                  <div class="cal-months-label" id="calMonthsDisplay"></div>
+                  <button type="button" class="cal-nav-btn" id="calNext">›</button>
+                </div>
+                <!-- Grids -->
+                <div class="cal-grids" id="calendarGrids"></div>
+                <!-- Legend -->
+                <div class="cal-legend">
+                  <span><span class="leg today"></span> Today</span>
+                  <span><span class="leg sel"></span> Selected</span>
+                  <span><span class="leg range"></span> Range</span>
+                  <span><span class="leg booked"></span> Unavailable</span>
+                </div>
+              </div>
+              <input type="hidden" name="check_in" id="checkIn">
+              <input type="hidden" name="check_out" id="checkOut">
+            </div>
+
+            <input type="hidden" name="total_price" id="totalPriceInput" value="0">
+
+            <button type="submit" class="wiz-btn-primary" id="nextBtn" disabled>
+              Continue to Details
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="wiz-side">
+        <div class="wiz-card wiz-summary" id="summaryCard">
+          <div class="wiz-summary-title">Summary</div>
+          <div id="summaryEmpty" class="wiz-summary-empty">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <p>No facility selected yet</p>
+          </div>
+          <div id="summaryContent" style="display:none">
+            <div class="sum-row"><span>Facility</span><strong id="sumRoom">—</strong></div>
+            <div class="sum-row"><span>Check-in</span><strong id="sumCheckin">—</strong></div>
+            <div class="sum-row"><span>Check-out</span><strong id="sumCheckout">—</strong></div>
+            <div class="sum-row"><span>Nights</span><strong id="sumNights">—</strong></div>
+            <div class="sum-row"><span>Guests</span><strong id="sumGuests">—</strong></div>
+            <div class="sum-row"><span>Rate/night</span><strong id="sumRate">—</strong></div>
+            <div class="sum-divider"></div>
+            <div class="sum-row sum-total"><span>Total</span><strong id="sumTotal">₱0.00</strong></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% include 'reserve/_wiz_styles.html' %}
+
+<style>
+/* Facility grid */
+.fac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.65rem}
+.fac-card{border:2px solid #e5e7eb;border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.fac-card:hover{border-color:#2c5f7f;box-shadow:0 4px 12px rgba(44,95,127,.12)}
+.fac-card.selected{border-color:#2c5f7f;box-shadow:0 4px 16px rgba(44,95,127,.2)}
+.fac-img{position:relative;height:85px;overflow:hidden}
+.fac-img img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.fac-card:hover .fac-img img{transform:scale(1.05)}
+.fac-check{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#2c5f7f;color:#fff;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center}
+.fac-card.selected .fac-check{display:flex}
+.fac-info{padding:.55rem .7rem}
+.fac-name{font-size:.8rem;font-weight:700;color:#1a3a4f;margin-bottom:.15rem}
+.fac-meta{font-size:.68rem;color:#9ca3af;margin-bottom:.2rem}
+.fac-price{font-size:.82rem;font-weight:800;color:#2c5f7f}
+.fac-price span{font-size:.65rem;font-weight:400;color:#9ca3af}
+
+/* Guest counter */
+.guest-counter{display:inline-flex;align-items:center;gap:.85rem;background:#f8f9fb;border:1.5px solid #e5e7eb;border-radius:10px;padding:.5rem 1rem}
+.guest-btn{width:30px;height:30px;border-radius:50%;border:1.5px solid #e5e7eb;background:#fff;font-size:1.1rem;font-weight:700;color:#2c5f7f;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.guest-btn:hover{background:#eff6ff;border-color:#2c5f7f}
+#guestVal{font-size:1.1rem;font-weight:800;color:#1a3a4f;min-width:24px;text-align:center}
+
+/* Calendar */
+.cal-box{border:1.5px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff}
+.cal-steps{display:flex;align-items:center;gap:.5rem;padding:.85rem 1rem;border-bottom:1px solid #f3f4f6;background:#fafafa}
+.cal-step{display:flex;align-items:center;gap:.6rem;flex:1}
+.cal-step-dot{width:10px;height:10px;border-radius:50%;background:#e5e7eb;flex-shrink:0;transition:background .2s}
+.cal-step.active .cal-step-dot{background:#2c5f7f;box-shadow:0 0 0 3px rgba(44,95,127,.15)}
+.cal-step.done .cal-step-dot{background:#16a34a}
+.cal-step-lbl{font-size:.65rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.3px}
+.cal-step.active .cal-step-lbl{color:#2c5f7f}
+.cal-step.done .cal-step-lbl{color:#16a34a}
+.cal-step-val{font-size:.78rem;font-weight:700;color:#1a3a4f;margin-top:.1rem}
+.cal-step-arrow{color:#d1d5db;font-size:.9rem;flex-shrink:0}
+.cal-nav-bar{display:flex;align-items:center;justify-content:space-between;padding:.65rem 1rem;border-bottom:1px solid #f3f4f6}
+.cal-months-label{display:flex;gap:2rem;font-size:.82rem;font-weight:700;color:#1a3a4f}
+.cal-nav-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid #e5e7eb;background:#fff;font-size:1rem;color:#555;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.cal-nav-btn:hover{background:#eff6ff;border-color:#2c5f7f}
+.cal-grids{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:.75rem}
+.cal-month{}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:.2rem}
+.cal-wday{text-align:center;font-size:.6rem;font-weight:700;color:#9ca3af;padding:.2rem 0;text-transform:uppercase}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:500;color:#374151;border-radius:6px;cursor:pointer;transition:background .1s}
+.cal-day:hover:not(.cal-disabled):not(.cal-empty){background:#dbeafe;color:#1d4ed8}
+.cal-empty{cursor:default}
+.cal-disabled{color:#d1d5db;cursor:not-allowed;text-decoration:line-through}
+.cal-today{font-weight:800;color:#2c5f7f;background:#eff6ff}
+.cal-checkin{background:#2c5f7f!important;color:#fff!important;border-radius:6px 0 0 6px;font-weight:700}
+.cal-checkout{background:#2c5f7f!important;color:#fff!important;border-radius:0 6px 6px 0;font-weight:700}
+.cal-inrange{background:#dbeafe;color:#1d4ed8;border-radius:0}
+.cal-hover-range{background:#eff6ff;border-radius:0}
+.cal-legend{display:flex;gap:.85rem;padding:.5rem 1rem;border-top:1px solid #f3f4f6;flex-wrap:wrap}
+.cal-legend span{display:flex;align-items:center;gap:.3rem;font-size:.68rem;color:#6b7280}
+.leg{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.leg.today{background:#eff6ff;border:1.5px solid #2c5f7f}
+.leg.sel{background:#2c5f7f}
+.leg.range{background:#dbeafe}
+.leg.booked{background:#f3f4f6;border:1px solid #e5e7eb}
+
+@media(max-width:640px){.cal-grids{grid-template-columns:1fr}}
+@media(max-width:600px){.fac-grid{grid-template-columns:1fr 1fr}}
+</style>
+
+<script>
+// ── Room selection ──
+let selectedRoom = null;
+document.querySelectorAll('.fac-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.fac-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedRoom = { id: card.dataset.id, price: parseFloat(card.dataset.price), capacity: parseInt(card.dataset.capacity), name: card.dataset.name };
+    document.getElementById('roomId').value = selectedRoom.id;
+    updateCapacityNote(); updateSummary(); fetchBookedDates(selectedRoom.id);
+  });
+});
+{% if selected_room_id %}
+const preCard = document.querySelector('[data-id="{{ selected_room_id }}"]');
+if (preCard) preCard.click();
+{% endif %}
+
+// ── Guests ──
+let guests = 1;
+document.getElementById('guestMinus').addEventListener('click', () => { if(guests>1){guests--;updateGuests();} });
+document.getElementById('guestPlus').addEventListener('click', () => { guests++;updateGuests(); });
+function updateGuests(){ document.getElementById('guestVal').textContent=guests; document.getElementById('guestsInput').value=guests; updateCapacityNote(); updateSummary(); }
+function updateCapacityNote(){ const n=document.getElementById('capacityNote'); n.textContent=selectedRoom&&guests>selectedRoom.capacity?`⚠️ Exceeds capacity of ${selectedRoom.capacity} pax`:''; }
+
+// ── Calendar ──
+let bookedRanges=[],selectedCheckIn=null,selectedCheckOut=null,calViewYear,calViewMonth,selectingStep='checkin',hoverDate=null;
+function toDateStr(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function parseDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function isPast(s){const t=new Date();t.setHours(0,0,0,0);return parseDate(s)<t;}
+function isBooked(s){const d=parseDate(s);return bookedRanges.some(r=>d>=parseDate(r.check_in)&&d<parseDate(r.check_out));}
+function todayStr(){const t=new Date();return toDateStr(t.getFullYear(),t.getMonth(),t.getDate());}
+function rangeHasBooked(ci,co){return bookedRanges.some(r=>parseDate(ci)<parseDate(r.check_out)&&parseDate(co)>parseDate(r.check_in));}
+function fmtDate(s){return parseDate(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});}
+
+async function fetchBookedDates(id){try{const r=await fetch(`/rooms/${id}/booked-dates/`);const d=await r.json();bookedRanges=d.booked_ranges||[];}catch(e){bookedRanges=[];}renderCalendar();}
+
+function renderCalendar(){
+  const display=document.getElementById('calMonthsDisplay'),grids=document.getElementById('calendarGrids');
+  if(!display||!grids)return;
+  const months=[{year:calViewYear,month:calViewMonth},{year:calViewMonth===11?calViewYear+1:calViewYear,month:(calViewMonth+1)%12}];
+  display.innerHTML=months.map(m=>`<span>${new Date(m.year,m.month).toLocaleString('default',{month:'long',year:'numeric'})}</span>`).join('');
+  grids.innerHTML=months.map(({year,month})=>buildGrid(year,month)).join('');
+  grids.querySelectorAll('.cal-day[data-date]').forEach(cell=>{
+    cell.addEventListener('click',()=>handleClick(cell.dataset.date));
+    cell.addEventListener('mouseenter',()=>handleHover(cell.dataset.date));
+  });
+  grids.addEventListener('mouseleave',()=>{hoverDate=null;grids.querySelectorAll('.cal-hover-range').forEach(c=>c.classList.remove('cal-hover-range'));});
+}
+
+function buildGrid(year,month){
+  const days=new Date(year,month+1,0).getDate(),first=new Date(year,month,1).getDay(),today=todayStr();
+  let h=`<div class="cal-month"><div class="cal-weekdays">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<div class="cal-wday">${d}</div>`).join('')}</div><div class="cal-days">`;
+  for(let i=0;i<first;i++)h+=`<div class="cal-day cal-empty"></div>`;
+  for(let d=1;d<=days;d++){
+    const ds=toDateStr(year,month,d),dis=isPast(ds)||isBooked(ds);
+    let cls='cal-day'+(dis?' cal-disabled':'')+(ds===today?' cal-today':'')+(ds===selectedCheckIn?' cal-checkin':'')+(ds===selectedCheckOut?' cal-checkout':'');
+    if(selectedCheckIn&&selectedCheckOut){const ci=parseDate(selectedCheckIn),co=parseDate(selectedCheckOut),cur=parseDate(ds);if(cur>ci&&cur<co)cls+=' cal-inrange';}
+    h+=`<div class="${cls}" ${dis?'':` data-date="${ds}"`}>${d}</div>`;
+  }
+  return h+`</div></div>`;
+}
+
+function handleClick(ds){
+  if(isPast(ds)||isBooked(ds))return;
+  if(selectingStep==='checkin'){selectedCheckIn=ds;selectedCheckOut=null;selectingStep='checkout';}
+  else{
+    if(ds<=selectedCheckIn){selectedCheckIn=ds;selectedCheckOut=null;selectingStep='checkout';}
+    else if(rangeHasBooked(selectedCheckIn,ds)){alert('Range includes unavailable dates.');return;}
+    else{selectedCheckOut=ds;selectingStep='checkin';}
+  }
+  document.getElementById('checkIn').value=selectedCheckIn||'';
+  document.getElementById('checkOut').value=selectedCheckOut||'';
+  updateDateSteps();updateSummary();renderCalendar();
+}
+
+function handleHover(ds){
+  if(selectingStep!=='checkout'||!selectedCheckIn||isPast(ds)||isBooked(ds)||ds===hoverDate)return;
+  hoverDate=ds;
+  document.querySelectorAll('.cal-day').forEach(c=>c.classList.remove('cal-hover-range'));
+  if(ds>selectedCheckIn)document.querySelectorAll('.cal-day[data-date]').forEach(c=>{if(c.dataset.date>selectedCheckIn&&c.dataset.date<ds)c.classList.add('cal-hover-range');});
+}
+
+function updateDateSteps(){
+  const s1=document.getElementById('stepCheckin'),s2=document.getElementById('stepCheckout');
+  s1.className='cal-step'+(selectedCheckIn?' done':' active');
+  s2.className='cal-step'+(selectedCheckOut?' done':(selectingStep==='checkout'?' active':''));
+  document.getElementById('stepCheckinVal').textContent=selectedCheckIn?fmtDate(selectedCheckIn):'Select a date';
+  document.getElementById('stepCheckoutVal').textContent=selectedCheckOut?fmtDate(selectedCheckOut):(selectingStep==='checkout'?'← Pick check-out':'Select after check-in');
+}
+
+function updateSummary(){
+  const empty=document.getElementById('summaryEmpty'),content=document.getElementById('summaryContent');
+  if(!selectedRoom){empty.style.display='block';content.style.display='none';setNext(false);return;}
+  empty.style.display='none';content.style.display='block';
+  let nights=0,total=0;
+  if(selectedCheckIn&&selectedCheckOut){nights=Math.round((parseDate(selectedCheckOut)-parseDate(selectedCheckIn))/(864e5));total=nights*selectedRoom.price;}
+  document.getElementById('sumRoom').textContent=selectedRoom.name;
+  document.getElementById('sumCheckin').textContent=selectedCheckIn?fmtDate(selectedCheckIn):'—';
+  document.getElementById('sumCheckout').textContent=selectedCheckOut?fmtDate(selectedCheckOut):'—';
+  document.getElementById('sumNights').textContent=nights>0?`${nights} night${nights>1?'s':''}`:'—';
+  document.getElementById('sumGuests').textContent=guests;
+  document.getElementById('sumRate').textContent=`₱${selectedRoom.price.toLocaleString('en-PH',{minimumFractionDigits:2})}`;
+  document.getElementById('sumTotal').textContent=`₱${total.toLocaleString('en-PH',{minimumFractionDigits:2})}`;
+  document.getElementById('totalPriceInput').value=total.toFixed(2);
+  setNext(selectedRoom&&selectedCheckIn&&selectedCheckOut&&nights>0);
+}
+
+function setNext(ok){document.getElementById('nextBtn').disabled=!ok;}
+
+const now=new Date();calViewYear=now.getFullYear();calViewMonth=now.getMonth();renderCalendar();
+document.getElementById('calPrev').addEventListener('click',()=>{if(calViewMonth===0){calViewMonth=11;calViewYear--;}else calViewMonth--;renderCalendar();});
+document.getElementById('calNext').addEventListener('click',()=>{if(calViewMonth===11){calViewMonth=0;calViewYear++;}else calViewMonth++;renderCalendar();});
+
+document.getElementById('step1Form').addEventListener('submit',function(e){
+  if(!selectedRoom){e.preventDefault();alert('Please select a facility.');return;}
+  if(!selectedCheckIn||!selectedCheckOut){e.preventDefault();alert('Please select check-in and check-out dates.');return;}
+  if(parseFloat(document.getElementById('totalPriceInput').value)<=0){e.preventDefault();alert('Invalid total. Please re-select dates.');return;}
+});
+</script>
+{% endblock %}

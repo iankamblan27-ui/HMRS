@@ -1,0 +1,173 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+    #map-preview {
+        height: 400px;
+        width: 100%;
+        margin: 20px 0;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+    }
+    .map-instructions {
+        background: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 4px;
+    }
+    .map-instructions h3 {
+        margin-top: 0;
+        color: #1976d2;
+    }
+    .map-instructions ul {
+        margin: 10px 0;
+        padding-left: 20px;
+    }
+    .map-instructions li {
+        margin: 5px 0;
+    }
+    .coord-display {
+        background: #f5f5f5;
+        padding: 10px;
+        border-radius: 4px;
+        margin: 10px 0;
+        font-family: monospace;
+    }
+</style>
+{% endblock %}
+
+{% block after_field_sets %}
+<div class="map-instructions">
+    <h3>📍 Map Location Picker</h3>
+    <p><strong>Click on the map below to set the resort location.</strong> The coordinates will automatically update in the form fields above.</p>
+    <ul>
+        <li>🖱️ <strong>Click</strong> anywhere on the map to place the marker</li>
+        <li>🔍 <strong>Zoom</strong> in/out using the + and - buttons or mouse wheel</li>
+        <li>👆 <strong>Drag</strong> the map to navigate to your location</li>
+        <li>📌 The marker shows where your resort will appear on the contact page</li>
+    </ul>
+    <div class="coord-display">
+        <strong>Current Coordinates:</strong> 
+        <span id="current-coords">Latitude: <span id="display-lat">--</span>, Longitude: <span id="display-lng">--</span></span>
+    </div>
+</div>
+
+<div id="map-preview"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get form fields
+    const latField = document.getElementById('id_map_latitude');
+    const lngField = document.getElementById('id_map_longitude');
+    const zoomField = document.getElementById('id_map_zoom');
+    
+    // Get current values or use defaults
+    const currentLat = parseFloat(latField.value) || 6.3500;
+    const currentLng = parseFloat(lngField.value) || 124.9500;
+    const currentZoom = parseInt(zoomField.value) || 15;
+    
+    // Initialize map
+    const map = L.map('map-preview').setView([currentLat, currentLng], currentZoom);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+    }).addTo(map);
+    
+    // Custom marker icon
+    const customIcon = L.icon({
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowSize: [41, 41]
+    });
+    
+    // Add marker
+    let marker = L.marker([currentLat, currentLng], {
+        icon: customIcon,
+        draggable: true
+    }).addTo(map);
+    
+    // Get marker title from form
+    const titleField = document.getElementById('id_map_marker_title');
+    const descField = document.getElementById('id_map_marker_description');
+    
+    function updatePopup() {
+        const title = titleField.value || 'House of Marley Garden Resort & Leisure';
+        const desc = descField.value || 'Click to set location';
+        marker.bindPopup(`<strong>${title}</strong><br>${desc}`).openPopup();
+    }
+    
+    updatePopup();
+    
+    // Update display
+    function updateCoordDisplay(lat, lng) {
+        document.getElementById('display-lat').textContent = lat.toFixed(7);
+        document.getElementById('display-lng').textContent = lng.toFixed(7);
+    }
+    
+    updateCoordDisplay(currentLat, currentLng);
+    
+    // Update form fields when marker is moved
+    function updateFields(lat, lng) {
+        latField.value = lat.toFixed(7);
+        lngField.value = lng.toFixed(7);
+        updateCoordDisplay(lat, lng);
+        updatePopup();
+    }
+    
+    // Click on map to move marker
+    map.on('click', function(e) {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+        marker.setLatLng([lat, lng]);
+        updateFields(lat, lng);
+    });
+    
+    // Drag marker
+    marker.on('dragend', function(e) {
+        const lat = e.target.getLatLng().lat;
+        const lng = e.target.getLatLng().lng;
+        updateFields(lat, lng);
+    });
+    
+    // Update zoom field when map zoom changes
+    map.on('zoomend', function() {
+        zoomField.value = map.getZoom();
+    });
+    
+    // Update popup when title/description changes
+    titleField.addEventListener('input', updatePopup);
+    descField.addEventListener('input', updatePopup);
+    
+    // Update marker when coordinates are manually entered
+    latField.addEventListener('change', function() {
+        const lat = parseFloat(this.value);
+        const lng = parseFloat(lngField.value);
+        if (!isNaN(lat) && !isNaN(lng)) {
+            marker.setLatLng([lat, lng]);
+            map.setView([lat, lng]);
+            updateCoordDisplay(lat, lng);
+        }
+    });
+    
+    lngField.addEventListener('change', function() {
+        const lat = parseFloat(latField.value);
+        const lng = parseFloat(this.value);
+        if (!isNaN(lat) && !isNaN(lng)) {
+            marker.setLatLng([lat, lng]);
+            map.setView([lat, lng]);
+            updateCoordDisplay(lat, lng);
+        }
+    });
+});
+</script>
+{% endblock %}

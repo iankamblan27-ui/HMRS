@@ -1,0 +1,110 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Messages{% endblock %}
+{% block nav_chats %}on{% endblock %}
+{% block breadcrumb %}<span>/</span><span>Messages</span>{% endblock %}
+
+{% block content %}
+<div class="page-hd">
+  <div>
+    <h1 class="page-title">Chat Messages</h1>
+    <p class="page-sub">Manage visitor conversations</p>
+  </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="search-bar">
+  <form method="get" class="search-input-wrap">
+    <input type="text" name="q" placeholder="Search by name or email..." value="{{ search }}" style="padding-left:1rem">
+  </form>
+  <select name="status" class="filter-select" onchange="window.location.href='?status='+this.value+'&q={{ search }}'">
+    <option value="">All Status</option>
+    <option value="open" {% if status_filter == 'open' %}selected{% endif %}>Open</option>
+    <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+  </select>
+</div>
+
+<!-- Chats List -->
+{% if chats %}
+<div class="card">
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Visitor</th>
+          <th>Last Message</th>
+          <th>Messages</th>
+          <th>Status</th>
+          <th>Last Activity</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for chat in chats %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:.75rem">
+              <div style="width:36px;height:36px;border-radius:50%;background:#10b981;color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{ chat.visitor_name|first|upper }}</div>
+              <div>
+                <div style="font-weight:600;color:#111827;font-size:.875rem">{{ chat.visitor_name }}</div>
+                {% if chat.visitor_email %}
+                <div style="font-size:.75rem;color:#9ca3af;margin-top:.1rem">{{ chat.visitor_email }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+          <td style="max-width:300px">
+            {% with last_msg=chat.messages.last %}
+              {% if last_msg %}
+                <div style="font-size:.8rem;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                  {% if last_msg.is_from_admin %}
+                    <strong style="color:#7c3aed">You:</strong>
+                  {% else %}
+                    <strong>{{ chat.visitor_name }}:</strong>
+                  {% endif %}
+                  {{ last_msg.message|truncatewords:10 }}
+                </div>
+              {% else %}
+                <span style="color:#9ca3af;font-size:.75rem">No messages yet</span>
+              {% endif %}
+            {% endwith %}
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span style="font-weight:600;color:#111827">{{ chat.messages.count }}</span>
+              {% if chat.get_unread_count > 0 %}
+                <span class="bdg" style="background:#ef4444;color:#fff;font-size:.65rem;padding:.2rem .45rem">{{ chat.get_unread_count }}</span>
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            {% if chat.status == 'open' %}
+              <span class="bdg bdg-active">Open</span>
+            {% else %}
+              <span class="bdg bdg-inactive">Closed</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;font-size:.8rem;color:#6b7280">
+            {% if chat.last_message_at.date == today %}
+              {{ chat.last_message_at|date:"g:i A" }}
+            {% else %}
+              {{ chat.last_message_at|date:"M d, Y" }}
+            {% endif %}
+          </td>
+          <td>
+            <a href="/panel/chats/{{ chat.id }}/" class="btn btn-primary btn-sm">View</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <p>No chat conversations yet.</p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

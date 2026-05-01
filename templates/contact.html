@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us - House of Marley Garden Resort{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="ct-hero">
+  <div class="ct-hero-overlay"></div>
+  <div class="ct-hero-content">
+    <div class="ct-hero-label">Get in Touch</div>
+    <h1>Contact Us</h1>
+    <p>We'd love to hear from you</p>
+  </div>
+</section>
+
+<section class="ct-section">
+  <div class="container">
+    <div class="ct-layout">
+
+      <!-- LEFT: Contact info -->
+      <div class="ct-info">
+
+        <div class="ct-info-card">
+          <div class="ct-info-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.1a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div>
+            <div class="ct-info-label">Phone</div>
+            <div class="ct-info-val"><a href="tel:09399021473">09399021473</a></div>
+          </div>
+        </div>
+
+        <div class="ct-info-card">
+          <div class="ct-info-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <div class="ct-info-label">Address</div>
+            <div class="ct-info-val">National Highway corner Salada St.,<br>Brgy. Poblacion, Tupi, South Cotabato</div>
+          </div>
+        </div>
+
+        <div class="ct-info-card">
+          <div class="ct-info-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div>
+            <div class="ct-info-label">Operating Hours</div>
+            <div class="ct-info-val">
+              Day Rate: 8AM – 4PM<br>
+              Night Rate: 3PM – 8PM
+            </div>
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div class="ct-map">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3959.5!2d124.75!3d6.33!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTknNDguMCJOIDEyNMKwNDUnMDAuMCJF!5e0!3m2!1sen!2sph!4v1"
+            width="100%" height="220" style="border:0;border-radius:12px;display:block" allowfullscreen="" loading="lazy">
+          </iframe>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Message form -->
+      <div class="ct-form-wrap">
+        <h2 class="ct-form-title">Send us a Message</h2>
+        <p class="ct-form-sub">For reservations and inquiries, fill out the form below or call us directly.</p>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="ct-alert ct-alert-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" class="ct-form">
+          {% csrf_token %}
+          <div class="ct-form-grid">
+            <div class="ct-field">
+              <label class="ct-label">Full Name *</label>
+              <input type="text" name="name" class="ct-input" required placeholder="Your full name">
+            </div>
+            <div class="ct-field">
+              <label class="ct-label">Phone Number *</label>
+              <input type="tel" name="phone" class="ct-input" required placeholder="09XXXXXXXXX">
+            </div>
+            <div class="ct-field ct-field-full">
+              <label class="ct-label">Email Address</label>
+              <input type="email" name="email" class="ct-input" placeholder="your@email.com">
+            </div>
+            <div class="ct-field ct-field-full">
+              <label class="ct-label">Subject *</label>
+              <select name="subject" class="ct-input" required>
+                <option value="">Select a subject</option>
+                <option value="reservation">Reservation Inquiry</option>
+                <option value="pricing">Pricing & Rates</option>
+                <option value="events">Events & Functions</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="ct-field ct-field-full">
+              <label class="ct-label">Message *</label>
+              <textarea name="message" class="ct-input" rows="5" required placeholder="Tell us how we can help you..."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="ct-submit-btn">Send Message</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+.ct-hero{position:relative;height:280px;background:url('/static/img/bg.png') center/cover no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+.ct-hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(44,95,127,.8),rgba(30,68,96,.88))}
+.ct-hero-content{position:relative;z-index:1;padding:0 1rem}
+.ct-hero-label{font-size:.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;opacity:.8;margin-bottom:.5rem}
+.ct-hero-content h1{font-size:2.4rem;font-weight:800;margin-bottom:.4rem;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.ct-hero-content p{font-size:.95rem;opacity:.85}
+
+.ct-section{padding:4rem 0;background:#f8f9fb}
+.ct-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:2.5rem;align-items:start}
+
+/* Info cards */
+.ct-info{display:flex;flex-direction:column;gap:1rem}
+.ct-info-card{background:#fff;border-radius:12px;padding:1.1rem 1.25rem;box-shadow:0 2px 10px rgba(0,0,0,.06);display:flex;align-items:flex-start;gap:.85rem}
+.ct-info-icon{width:42px;height:42px;border-radius:10px;background:#f0f7ff;display:flex;align-items:center;justify-content:center;color:#2c5f7f;flex-shrink:0}
+.ct-info-label{font-size:.68rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.2rem}
+.ct-info-val{font-size:.875rem;font-weight:600;color:#1a3a4f;line-height:1.6}
+.ct-info-val a{color:#2c5f7f;text-decoration:none}.ct-info-val a:hover{text-decoration:underline}
+.ct-map{border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+
+/* Form */
+.ct-form-wrap{background:#fff;border-radius:16px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.ct-form-title{font-size:1.25rem;font-weight:800;color:#1a3a4f;margin-bottom:.3rem}
+.ct-form-sub{font-size:.85rem;color:#9ca3af;margin-bottom:1.5rem}
+.ct-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+.ct-field{display:flex;flex-direction:column;gap:.35rem}
+.ct-field-full{grid-column:1/-1}
+.ct-label{font-size:.72rem;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.4px}
+.ct-input{padding:.7rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.9rem;background:#fafafa;color:#1a3a4f;transition:border-color .2s,box-shadow .2s;font-family:inherit;width:100%}
+.ct-input:focus{outline:none;border-color:#2c5f7f;box-shadow:0 0 0 3px rgba(44,95,127,.1);background:#fff}
+textarea.ct-input{resize:vertical;min-height:120px}
+.ct-submit-btn{width:100%;padding:.9rem;background:linear-gradient(135deg,#2c5f7f,#1e4460);color:#fff;border:none;border-radius:11px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .2s}
+.ct-submit-btn:hover{opacity:.92}
+
+.ct-alert{padding:.75rem 1rem;border-radius:9px;font-size:.85rem;font-weight:500;margin-bottom:1rem}
+.ct-alert-success{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.ct-alert-error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+
+@media(max-width:900px){.ct-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.ct-form-grid{grid-template-columns:1fr}.ct-hero-content h1{font-size:1.8rem}}
+</style>
+{% endblock %}

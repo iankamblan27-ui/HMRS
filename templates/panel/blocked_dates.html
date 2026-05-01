@@ -1,0 +1,329 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Blocked Dates{% endblock %}
+{% block nav_blocked %}on{% endblock %}
+{% block breadcrumb %}<span>/</span><a href="/panel/blocked-dates/">Blocked Dates</a>{% endblock %}
+
+{% block content %}
+<div class="page-hd">
+  <div>
+    <div class="page-title">Blocked Dates</div>
+    <div class="page-sub">Click any date on the calendar to block the entire resort</div>
+  </div>
+</div>
+
+<!-- Calendar View -->
+<div class="card" style="margin-bottom:1.25rem">
+  <div class="card-title" style="display:flex;align-items:center;justify-content:space-between">
+    <span>Calendar View - Click any day to block</span>
+    <div class="bd-cal-nav">
+      <a href="?year={{ prev_year }}&month={{ prev_month }}" class="bd-nav-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+      <span class="bd-month-label">{{ month_name }}</span>
+      <a href="?year={{ next_year }}&month={{ next_month }}" class="bd-nav-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+      <a href="?year={{ today.year }}&month={{ today.month }}" class="bd-today-btn">Today</a>
+    </div>
+  </div>
+  
+  <!-- Calendar Grid -->
+  <div class="bd-calendar">
+    <!-- Weekday headers -->
+    <div class="bd-cal-header">
+      <div class="bd-cal-day-name">Mon</div>
+      <div class="bd-cal-day-name">Tue</div>
+      <div class="bd-cal-day-name">Wed</div>
+      <div class="bd-cal-day-name">Thu</div>
+      <div class="bd-cal-day-name">Fri</div>
+      <div class="bd-cal-day-name">Sat</div>
+      <div class="bd-cal-day-name">Sun</div>
+    </div>
+    
+    <!-- Calendar weeks -->
+    {% for week in weeks %}
+    <div class="bd-cal-week">
+      {% for day_info in week %}
+        {% if day_info %}
+        <div class="bd-cal-cell {% if day_info.date == today %}bd-cal-today{% endif %} {% if day_info.blocked %}bd-cal-blocked{% endif %}"
+             onclick="quickBlock('{{ day_info.date|date:'Y-m-d' }}', '{{ day_info.date|date:'M d, Y' }}')"
+             title="{% if day_info.blocked %}{{ day_info.blocked|length }} blocked{% else %}Click to block{% endif %}">
+          <div class="bd-cal-day-num">{{ day_info.date.day }}</div>
+          {% if day_info.blocked %}
+            <div class="bd-cal-blocked-list">
+              {% for blocked in day_info.blocked %}
+                <div class="bd-cal-blocked-item" title="{{ blocked.room.name|default:'All Facilities' }} - {{ blocked.get_reason_display }}">
+                  <span class="bd-cal-blocked-icon">🚫</span>
+                  <span class="bd-cal-blocked-text">{{ blocked.room.name|default:'All'|truncatechars:8 }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="bd-cal-empty">Click to block</div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="bd-cal-cell bd-cal-empty-cell"></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  
+  <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #e5e7eb;font-size:.8rem;color:var(--muted)">
+    💡 Click any date to block the entire resort for that day.
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom:1.25rem">
+  <form method="get" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:end">
+    <input type="hidden" name="year" value="{{ year }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    <div class="form-group" style="margin:0;min-width:180px">
+      <label class="form-label">Filter by Facility</label>
+      <select name="room_id" class="form-control">
+        <option value="">All Facilities</option>
+        {% for room in rooms %}
+          <option value="{{ room.id }}" {% if filter_room == room.id|stringformat:'s' %}selected{% endif %}>
+            {{ room.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;min-width:160px">
+      <label class="form-label">Filter by Reason</label>
+      <select name="reason" class="form-control">
+        <option value="">All Reasons</option>
+        {% for val, label in reason_choices %}
+          <option value="{{ val }}" {% if filter_reason == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Apply Filters</button>
+    {% if filter_room or filter_reason %}
+      <a href="/panel/blocked-dates/?year={{ year }}&month={{ month }}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Upcoming Blocked Dates -->
+<div class="card" style="margin-bottom:1.25rem">
+  <div class="card-title">Upcoming Blocked Dates ({{ upcoming|length }})</div>
+  
+  {% if upcoming %}
+  <div class="bd-grid">
+    {% for blocked in upcoming %}
+    <div class="bd-card">
+      <div class="bd-header">
+        <div class="bd-date">
+          <div class="bd-day">{{ blocked.date.day }}</div>
+          <div class="bd-month">{{ blocked.date|date:"M Y" }}</div>
+        </div>
+        <div class="bd-info">
+          <div class="bd-facility">
+            {% if blocked.room %}
+              {{ blocked.room.name }}
+            {% else %}
+              <span style="color:#ef4444;font-weight:700">🚫 All Facilities</span>
+            {% endif %}
+          </div>
+          <div class="bd-reason bd-reason-{{ blocked.reason }}">{{ blocked.get_reason_display }}</div>
+        </div>
+      </div>
+      
+      {% if blocked.notes %}
+      <div class="bd-notes">{{ blocked.notes }}</div>
+      {% endif %}
+      
+      <div class="bd-footer">
+        <div class="bd-meta">
+          <span>Created by {{ blocked.created_by.username|default:"Admin" }}</span>
+          <span>{{ blocked.created_at|date:"M d, Y" }}</span>
+        </div>
+        <form method="post" action="/panel/blocked-dates/{{ blocked.id }}/delete/" style="display:inline" onsubmit="return confirm('Unblock this date?')">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Unblock
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto .75rem;display:block"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+    <p>No upcoming blocked dates. Click any date on the calendar above to block it.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Past Blocked Dates -->
+{% if past %}
+<div class="card">
+  <div class="card-title">Past Blocked Dates ({{ past|length }})</div>
+  <div class="bd-grid" style="opacity:.6">
+    {% for blocked in past|slice:":10" %}
+    <div class="bd-card">
+      <div class="bd-header">
+        <div class="bd-date">
+          <div class="bd-day">{{ blocked.date.day }}</div>
+          <div class="bd-month">{{ blocked.date|date:"M Y" }}</div>
+        </div>
+        <div class="bd-info">
+          <div class="bd-facility">
+            {% if blocked.room %}
+              {{ blocked.room.name }}
+            {% else %}
+              <span style="color:#ef4444;font-weight:700">🚫 All Facilities</span>
+            {% endif %}
+          </div>
+          <div class="bd-reason bd-reason-{{ blocked.reason }}">{{ blocked.get_reason_display }}</div>
+        </div>
+      </div>
+      {% if blocked.notes %}
+      <div class="bd-notes">{{ blocked.notes }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if past|length > 10 %}
+  <div style="text-align:center;margin-top:1rem;font-size:.82rem;color:var(--muted)">
+    Showing 10 of {{ past|length }} past blocked dates
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Quick Block Modal -->
+<div class="bd-modal-overlay" id="quickBlockModal" onclick="closeQuickBlock()" style="display:none">
+  <div class="bd-modal" onclick="event.stopPropagation()">
+    <div class="bd-modal-header">
+      <div class="bd-modal-title">🚫 Block Entire Resort</div>
+      <button class="bd-modal-close" onclick="closeQuickBlock()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="bd-modal-body">
+      <form id="quickBlockForm" method="post" action="/panel/blocked-dates/">
+        {% csrf_token %}
+        <!-- Always block all facilities (no room_id = all resort) -->
+        <input type="hidden" name="room_id" value="">
+        <input type="hidden" name="date" id="quickBlockDate">
+
+        <div class="bd-block-date-display" id="quickBlockDateDisplay"></div>
+
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:9px;padding:.75rem 1rem;margin-bottom:1.1rem;font-size:.78rem;color:#dc2626;font-weight:600">
+          🚫 This will block <strong>all facilities</strong> for the selected date.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Reason</label>
+          <select name="reason" class="form-control" required>
+            <option value="maintenance">Maintenance</option>
+            <option value="cleaning">Deep Cleaning</option>
+            <option value="renovation">Renovation</option>
+            <option value="private_event">Private Event</option>
+            <option value="holiday">Holiday Closure</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notes <span style="font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0">(optional)</span></label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="e.g. Annual resort maintenance day…"></textarea>
+        </div>
+
+        <div style="display:flex;gap:.65rem;margin-top:1.1rem">
+          <button type="submit" class="btn btn-danger" style="flex:1">🚫 Block Entire Resort</button>
+          <button type="button" class="btn btn-secondary" onclick="closeQuickBlock()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function quickBlock(dateStr, dateLabel) {
+  document.getElementById('quickBlockDate').value = dateStr;
+  document.getElementById('quickBlockDateDisplay').textContent = dateLabel;
+  document.getElementById('quickBlockModal').style.display = 'flex';
+}
+
+function closeQuickBlock() {
+  document.getElementById('quickBlockModal').style.display = 'none';
+  document.getElementById('quickBlockForm').reset();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeQuickBlock();
+});
+</script>
+
+<style>
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.bd-card{background:#f9fafb;border-radius:10px;padding:1rem;border:1px solid #e5e7eb;transition:all .2s}
+.bd-card:hover{border-color:#7c3aed;box-shadow:0 4px 12px rgba(124,58,237,.15)}
+.bd-header{display:flex;gap:.85rem;margin-bottom:.75rem}
+.bd-date{background:#fff;border-radius:8px;padding:.5rem .65rem;text-align:center;min-width:60px;border:2px solid #e5e7eb}
+.bd-day{font-size:1.5rem;font-weight:800;color:var(--text);line-height:1}
+.bd-month{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:.15rem}
+.bd-info{flex:1}
+.bd-facility{font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:.35rem}
+.bd-reason{font-size:.72rem;font-weight:700;padding:.2rem .6rem;border-radius:12px;display:inline-block}
+.bd-reason-maintenance{background:#fff3cd;color:#856404}
+.bd-reason-cleaning{background:#cfe2ff;color:#084298}
+.bd-reason-renovation{background:#e7d6f5;color:#6f42c1}
+.bd-reason-private_event{background:#d1e7dd;color:#0f5132}
+.bd-reason-holiday{background:#f8d7da;color:#842029}
+.bd-reason-other{background:#e2e3e5;color:#41464b}
+.bd-notes{font-size:.8rem;color:#666;background:#fff;padding:.6rem;border-radius:6px;margin-bottom:.75rem;line-height:1.4}
+.bd-footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding-top:.75rem;border-top:1px solid #e5e7eb}
+.bd-meta{font-size:.7rem;color:var(--muted);display:flex;flex-direction:column;gap:.15rem}
+
+/* Calendar View */
+.bd-cal-nav{display:flex;align-items:center;gap:.5rem}
+.bd-nav-btn{width:28px;height:28px;border-radius:6px;background:#f3f4f6;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center;color:#555;text-decoration:none;transition:all .15s}
+.bd-nav-btn:hover{background:#e5e7eb;border-color:#d1d5db}
+.bd-month-label{font-size:.95rem;font-weight:700;color:var(--text);min-width:140px;text-align:center}
+.bd-today-btn{padding:.25rem .65rem;background:var(--p);color:#fff;border-radius:6px;font-size:.75rem;font-weight:600;text-decoration:none;transition:background .15s}
+.bd-today-btn:hover{background:var(--pd)}
+
+.bd-calendar{margin-top:1rem}
+.bd-cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#e5e7eb;border-radius:8px 8px 0 0;overflow:hidden}
+.bd-cal-day-name{background:#f8f9fb;padding:.5rem;text-align:center;font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px}
+.bd-cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#e5e7eb}
+.bd-cal-week:last-child{border-radius:0 0 8px 8px;overflow:hidden}
+.bd-cal-cell{background:#fff;min-height:90px;padding:.6rem;cursor:pointer;transition:all .2s;position:relative}
+.bd-cal-cell:hover{background:#fafbff;box-shadow:inset 0 0 0 2px #7c3aed}
+.bd-cal-empty-cell{background:#fafafa;cursor:default}
+.bd-cal-empty-cell:hover{box-shadow:none}
+.bd-cal-today{background:#f0fdf4;border:2px solid #16a34a}
+.bd-cal-blocked{background:#fef2f2}
+.bd-cal-day-num{font-size:.85rem;font-weight:700;color:#9ca3af;margin-bottom:.4rem}
+.bd-cal-today .bd-cal-day-num{color:#16a34a}
+.bd-cal-empty{font-size:.7rem;color:#d1d5db;text-align:center;margin-top:.5rem}
+.bd-cal-blocked-list{display:flex;flex-direction:column;gap:.25rem}
+.bd-cal-blocked-item{background:#fee2e2;border:1px solid #fecaca;border-radius:4px;padding:.25rem .4rem;display:flex;align-items:center;gap:.3rem;font-size:.68rem}
+.bd-cal-blocked-icon{font-size:.8rem}
+.bd-cal-blocked-text{font-weight:700;color:#dc2626;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Quick Block Modal */
+.bd-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(2px)}
+.bd-modal{background:#fff;border-radius:16px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;box-shadow:0 25px 70px rgba(0,0,0,.3)}
+.bd-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:2px solid #f3f4f6;position:sticky;top:0;background:#fff;z-index:1}
+.bd-modal-title{font-size:1.05rem;font-weight:800;color:var(--text)}
+.bd-modal-close{background:none;border:none;cursor:pointer;color:#9ca3af;padding:.3rem;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.bd-modal-close:hover{background:#f3f4f6;color:#555}
+.bd-modal-body{padding:1.25rem 1.5rem}
+.bd-block-date-display{background:#f0f9ff;border:2px solid #7c3aed;border-radius:10px;padding:1rem;text-align:center;font-size:1.05rem;font-weight:700;color:#7c3aed;margin-bottom:1.25rem}
+
+@media(max-width:768px){
+  .bd-cal-cell{min-height:70px;padding:.4rem}
+  .bd-cal-day-num{font-size:.75rem}
+  .bd-cal-empty{display:none}
+}
+</style>
+{% endblock %}

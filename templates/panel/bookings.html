@@ -1,0 +1,237 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Bookings{% endblock %}
+{% block nav_bookings %}on{% endblock %}
+{% block breadcrumb %}<span>/</span><a href="/panel/bookings/">Bookings</a>{% endblock %}
+
+{% block content %}
+<div class="page-hd">
+  <div>
+    <div class="page-title">Bookings</div>
+    <div class="page-sub">{{ total }} reservation{{ total|pluralize }} found</div>
+  </div>
+</div>
+
+<!-- Period filter -->
+<div style="display:flex;align-items:center;gap:.65rem;margin-bottom:1rem;flex-wrap:wrap">
+  <span style="font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Period:</span>
+  <div style="display:flex;gap:.25rem;background:#fff;border-radius:8px;padding:.25rem;box-shadow:0 1px 3px rgba(0,0,0,.05)">
+    <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if search %}q={{ search }}&{% endif %}period=today" class="dash-tab {% if period == 'today' %}active{% endif %}">Today</a>
+    <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if search %}q={{ search }}&{% endif %}period=week"  class="dash-tab {% if period == 'week'  %}active{% endif %}">Week</a>
+    <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if search %}q={{ search }}&{% endif %}period=month" class="dash-tab {% if period == 'month' %}active{% endif %}">Month</a>
+    <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if search %}q={{ search }}&{% endif %}period=year"  class="dash-tab {% if period == 'year'  %}active{% endif %}">Year</a>
+    <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if search %}q={{ search }}{% endif %}" class="dash-tab {% if not period %}active{% endif %}">All</a>
+  </div>
+</div>
+
+<!-- Search & Filter -->
+<form method="get" class="search-bar">
+  <div class="search-input-wrap">
+    <span class="search-ico">🔍</span>
+    <input type="text" name="q" value="{{ search }}" placeholder="Search by name, email or phone…">
+  </div>
+  <select name="status" class="filter-select" onchange="this.form.submit()">
+    <option value="">All Statuses</option>
+    {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm">Search</button>
+  {% if search or status_filter %}
+    <a href="/panel/bookings/" class="btn btn-secondary btn-sm">Clear</a>
+  {% endif %}
+</form>
+
+<!-- Status quick filters -->
+<div style="display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap">
+  <a href="/panel/bookings/" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-secondary{% endif %}">All</a>
+  <a href="/panel/bookings/?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-warning{% else %}btn-secondary{% endif %}">Pending</a>
+  <a href="/panel/bookings/?status=confirmed" class="btn btn-sm {% if status_filter == 'confirmed' %}btn-success{% else %}btn-secondary{% endif %}">Confirmed</a>
+  <a href="/panel/bookings/?status=completed" class="btn btn-sm {% if status_filter == 'completed' %}btn-primary{% else %}btn-secondary{% endif %}">Completed</a>
+  <a href="/panel/bookings/?status=cancelled" class="btn btn-sm {% if status_filter == 'cancelled' %}btn-danger{% else %}btn-secondary{% endif %}">Cancelled</a>
+</div>
+
+<!-- Bulk action bar (outside the table, submitted via JS) -->
+<div id="bulkBar" style="display:none;align-items:center;gap:.75rem;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:.65rem 1rem;margin-bottom:.85rem">
+  <span id="bulkCount" style="font-size:.8rem;font-weight:700;color:#dc2626"></span>
+  <button type="button" class="btn btn-danger btn-sm" onclick="submitBulkDelete()">Delete Selected</button>
+  <button type="button" class="btn btn-secondary btn-sm" onclick="clearSelection()">Cancel</button>
+</div>
+
+<!-- Hidden bulk delete form (no nesting issue) -->
+<form method="post" id="bulkForm" action="/panel/bookings/">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="delete">
+  <div id="bulkIdsContainer"></div>
+</form>
+
+<div class="card" style="padding:0;overflow:hidden">
+  {% if bookings %}
+  <div class="tbl-wrap" style="overflow-x:auto;max-width:100%">
+    <table class="tbl" style="width:100%;table-layout:auto">
+      <thead>
+        <tr>
+          <th style="width:30px;padding:.75rem .5rem"><input type="checkbox" id="selectAll" style="cursor:pointer"></th>
+          <th style="width:50px;padding:.75rem .5rem">#</th>
+          <th style="min-width:180px">Guest</th>
+          <th style="min-width:120px">Facility</th>
+          <th style="width:90px;padding:.75rem .5rem">Check-in</th>
+          <th style="width:90px;padding:.75rem .5rem">Check-out</th>
+          <th style="width:40px;padding:.75rem .5rem;text-align:center">Pax</th>
+          <th style="width:80px;padding:.75rem .5rem">Total</th>
+          <th style="width:70px;padding:.75rem .5rem">Payment</th>
+          <th style="width:60px;padding:.75rem .5rem">Date</th>
+          <th style="width:90px;padding:.75rem .5rem">Status</th>
+          <th style="min-width:140px;padding:.75rem .5rem">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td style="padding:.75rem .5rem"><input type="checkbox" class="row-check" data-id="{{ b.id }}" style="cursor:pointer"></td>
+          <td style="padding:.75rem .5rem"><a href="/panel/bookings/{{ b.id }}/" style="color:var(--p);font-weight:700;font-size:.75rem">#{{ b.id }}</a></td>
+          <td style="padding:.75rem .65rem">
+            <div class="g-cell">
+              <div class="g-av" style="width:28px;height:28px;font-size:.7rem">{{ b.guest_name|first|upper }}</div>
+              <div style="min-width:0;overflow:hidden">
+                <div class="g-name" style="font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.guest_name }}</div>
+                <div class="g-email" style="font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.guest_email }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="padding:.75rem .65rem">
+            <div style="font-weight:600;font-size:.7rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.room.name }}</div>
+            <div style="font-size:.62rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.room.get_room_type_display }}</div>
+          </td>
+          <td style="white-space:nowrap;font-size:.7rem;padding:.75rem .5rem">{{ b.check_in|date:"M d, Y" }}</td>
+          <td style="white-space:nowrap;font-size:.7rem;padding:.75rem .5rem">{{ b.check_out|date:"M d, Y" }}</td>
+          <td style="text-align:center;font-size:.75rem;padding:.75rem .5rem">{{ b.guests }}</td>
+          <td style="font-weight:700;white-space:nowrap;font-size:.72rem;padding:.75rem .5rem">₱{{ b.total_price|floatformat:0 }}</td>
+          <td style="padding:.75rem .5rem">
+            {% with pay=b.payments.first %}
+              {% if pay and pay.paymongo_session_id %}
+                <span style="display:inline-flex;align-items:center;gap:.25rem;font-size:.62rem;font-weight:700;color:#2563eb;background:#eff6ff;padding:.15rem .45rem;border-radius:20px;white-space:nowrap">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                  GCash
+                </span>
+              {% else %}
+                <span style="display:inline-flex;align-items:center;gap:.25rem;font-size:.62rem;font-weight:700;color:#16a34a;background:#f0fdf4;padding:.15rem .45rem;border-radius:20px;white-space:nowrap">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg>
+                  Cash
+                </span>
+              {% endif %}
+            {% endwith %}
+          </td>
+          <td style="color:var(--muted);white-space:nowrap;font-size:.7rem;padding:.75rem .5rem">{{ b.created_at|date:"M d" }}</td>
+          <td style="padding:.75rem .5rem"><span class="bdg bdg-{{ b.status }}" style="font-size:.65rem;padding:.25rem .5rem">{{ b.get_status_display }}</span></td>
+          <td style="padding:.75rem .5rem">
+            <div style="display:flex;align-items:center;gap:.3rem;flex-wrap:nowrap">
+              <a href="/panel/bookings/{{ b.id }}/" class="btn btn-secondary btn-sm" style="padding:.35rem .55rem;font-size:.68rem">View</a>
+
+              {% if b.status == 'pending' %}
+              <button type="button" class="btn btn-success btn-sm" style="padding:.35rem .55rem;font-size:.68rem" onclick="updateBookingStatus({{ b.id }}, 'confirmed', this)" title="Confirm">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" style="padding:.35rem .55rem;font-size:.68rem" onclick="if(confirm('Cancel booking #{{ b.id }}?')) updateBookingStatus({{ b.id }}, 'cancelled', this)" title="Cancel">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+              {% endif %}
+
+              {% if b.status == 'confirmed' %}
+              <button type="button" class="btn btn-primary btn-sm" style="padding:.35rem .55rem;font-size:.68rem" onclick="updateBookingStatus({{ b.id }}, 'completed', this)" title="Mark as Done">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" style="padding:.35rem .55rem;font-size:.68rem" onclick="if(confirm('Cancel confirmed booking #{{ b.id }}?')) updateBookingStatus({{ b.id }}, 'cancelled', this)" title="Cancel">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+              {% endif %}
+
+              {% if b.status == 'completed' or b.status == 'cancelled' %}
+              <span style="font-size:.6rem;color:var(--muted)">—</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="ei">📋</div><p>No bookings found{% if search or status_filter %} for your filters{% endif %}.</p></div>
+  {% endif %}
+</div>
+
+<script>
+const selectAll = document.getElementById('selectAll');
+const rowChecks = document.querySelectorAll('.row-check');
+const bulkBar   = document.getElementById('bulkBar');
+const bulkCount = document.getElementById('bulkCount');
+
+function updateBulkBar() {
+  const checked = document.querySelectorAll('.row-check:checked');
+  bulkBar.style.display = checked.length > 0 ? 'flex' : 'none';
+  bulkCount.textContent = `${checked.length} booking${checked.length > 1 ? 's' : ''} selected`;
+  selectAll.indeterminate = checked.length > 0 && checked.length < rowChecks.length;
+  selectAll.checked = checked.length === rowChecks.length && rowChecks.length > 0;
+}
+
+selectAll.addEventListener('change', function() {
+  rowChecks.forEach(cb => cb.checked = this.checked);
+  updateBulkBar();
+});
+rowChecks.forEach(cb => cb.addEventListener('change', updateBulkBar));
+
+function clearSelection() {
+  rowChecks.forEach(cb => cb.checked = false);
+  selectAll.checked = false;
+  updateBulkBar();
+}
+
+function submitBulkDelete() {
+  if (!confirm('Delete selected bookings? This cannot be undone.')) return;
+  const container = document.getElementById('bulkIdsContainer');
+  container.innerHTML = '';
+  document.querySelectorAll('.row-check:checked').forEach(cb => {
+    const inp = document.createElement('input');
+    inp.type = 'hidden';
+    inp.name = 'selected_ids';
+    inp.value = cb.dataset.id;
+    container.appendChild(inp);
+  });
+  document.getElementById('bulkForm').submit();
+}
+
+// AJAX status update function
+function updateBookingStatus(bookingId, newStatus, button) {
+  const originalText = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = '<span style="display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite"></span>';
+  
+  fetch(`/panel/bookings/${bookingId}/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-CSRFToken': '{{ csrf_token }}'
+    },
+    body: `status=${newStatus}&admin_notes=&admin_discount=0`
+  })
+  .then(response => {
+    if (response.ok) {
+      // Reload the page to show updated status
+      window.location.reload();
+    } else {
+      throw new Error('Update failed');
+    }
+  })
+  .catch(error => {
+    alert('Failed to update booking status. Please try again.');
+    button.disabled = false;
+    button.innerHTML = originalText;
+  });
+}
+</script>
+<style>
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}

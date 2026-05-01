@@ -1,0 +1,205 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}{{ action }} Facility{% endblock %}
+{% block nav_rooms %}on{% endblock %}
+{% block breadcrumb %}
+  <span>/</span><a href="/panel/rooms/">Facilities</a>
+  <span>/</span><span>{{ action }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-hd">
+  <div>
+    <div class="page-title">{{ action }} Facility</div>
+    <div class="page-sub">{% if room %}Editing {{ room.name }}{% else %}Add a new facility{% endif %}</div>
+  </div>
+  <a href="/panel/rooms/" class="btn btn-secondary">← Back</a>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start">
+
+    <!-- LEFT: Main fields -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+
+      <!-- Basic info -->
+      <div class="card">
+        <div class="card-title">Basic Information</div>
+        <div class="form-grid">
+
+          <div class="form-group full">
+            <label class="form-label">Facility Name *</label>
+            <input type="text" name="name" class="form-control" value="{{ room.name|default:'' }}" required placeholder="e.g. Cottage A">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Type *</label>
+            <select name="room_type" class="form-control" required>
+              {% for val, label in room_types %}
+                <option value="{{ val }}" {% if room and room.room_type == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Capacity (pax) *</label>
+            <input type="number" name="capacity" class="form-control" value="{{ room.capacity|default:'' }}" required min="1" placeholder="e.g. 10">
+          </div>
+
+          <div class="form-group" style="position:relative">
+            <label class="form-label" style="display:flex;align-items:center;gap:.5rem">
+              <span>Total Units *</span>
+              <span style="background:#7c3aed;color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:12px">CAPACITY</span>
+            </label>
+            <input type="number" name="total_units" class="form-control" value="{{ room.total_units|default:'1' }}" required min="1" placeholder="e.g. 10" style="border:2px solid #7c3aed;font-weight:700;font-size:1.05rem">
+            <div style="font-size:.78rem;color:#7c3aed;margin-top:.4rem;font-weight:600;background:#f3e8ff;padding:.5rem .75rem;border-radius:6px;line-height:1.4">
+              💡 <strong>How many of this facility exist?</strong><br>
+              Example: If you have 10 cottages, enter "10"
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Description *</label>
+            <textarea name="description" class="form-control" rows="3" required placeholder="Describe this facility...">{{ room.description|default:'' }}</textarea>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Amenities / Inclusions</label>
+            <input type="text" name="amenities" class="form-control" value="{{ room.amenities|default:'' }}" placeholder="e.g. AC, Private Bathroom, TV (comma-separated)">
+            <div style="font-size:.72rem;color:#9ca3af;margin-top:.3rem">Separate each item with a comma</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Pricing -->
+      <div class="card">
+        <div class="card-title">Pricing & Discount</div>
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label class="form-label">Price per Night (Php) *</label>
+            <input type="number" name="price_per_night" class="form-control" value="{{ room.price_per_night|default:'' }}" required min="0" step="0.01" placeholder="e.g. 1500.00">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Discount (%)</label>
+            <input type="number" name="discount_percent" class="form-control" value="{{ room.discount_percent|default:'0' }}" min="0" max="100" step="0.01" placeholder="0">
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+              <input type="checkbox" name="discount_active" {% if room and room.discount_active %}checked{% endif %} style="width:16px;height:16px;accent-color:#2c5f7f">
+              Enable discount
+            </label>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Image + Status -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+
+      <!-- Image upload -->
+      <div class="card">
+        <div class="card-title">Photo</div>
+
+        <!-- Current image preview -->
+        {% if room and room.image %}
+        <div style="margin-bottom:1rem;border-radius:10px;overflow:hidden;position:relative">
+          <img src="{{ room.image.url }}" alt="{{ room.name }}" style="width:100%;height:160px;object-fit:cover;display:block">
+          <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);padding:.4rem .75rem;font-size:.72rem;color:#fff">Current photo</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:#dc2626;cursor:pointer;margin-bottom:.75rem">
+          <input type="checkbox" name="remove_image" style="width:14px;height:14px;accent-color:#dc2626">
+          Remove current photo
+        </label>
+        {% endif %}
+
+        <!-- Upload new -->
+        <div class="rf-upload" id="uploadArea">
+          <input type="file" name="image" id="imageInput" accept="image/*" style="display:none">
+          <div class="rf-upload-inner" onclick="document.getElementById('imageInput').click()">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <div style="font-size:.82rem;font-weight:600;color:#555;margin-top:.5rem">Click to upload photo</div>
+            <div style="font-size:.72rem;color:#9ca3af;margin-top:.2rem">JPG, PNG, WEBP — max 5MB</div>
+          </div>
+          <div id="imgPreview" style="display:none;margin-top:.75rem;border-radius:8px;overflow:hidden">
+            <img id="previewImg" style="width:100%;height:140px;object-fit:cover;display:block">
+            <div style="padding:.4rem .75rem;background:#f9fafb;font-size:.72rem;color:#555" id="imgName"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div class="card">
+        <div class="card-title">Status</div>
+        <label style="display:flex;align-items:center;gap:.75rem;cursor:pointer;padding:.5rem 0">
+          <input type="checkbox" name="is_available" id="availToggle"
+                 {% if not room or room.is_available %}checked{% endif %}
+                 style="width:18px;height:18px;accent-color:#16a34a">
+          <div>
+            <div style="font-size:.875rem;font-weight:600;color:#1a3a4f" id="availLabel">
+              {% if not room or room.is_available %}Available{% else %}Unavailable{% endif %}
+            </div>
+            <div style="font-size:.72rem;color:#9ca3af">Guests can book this facility</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:.9rem;font-size:.95rem">
+        {% if room %}Save Changes{% else %}Add Facility{% endif %}
+      </button>
+      <a href="/panel/rooms/" class="btn btn-secondary" style="width:100%;text-align:center;padding:.9rem">Cancel</a>
+
+    </div>
+  </div>
+</form>
+
+<style>
+.rf-upload{border:2px dashed #e5e7eb;border-radius:10px;transition:border-color .2s}
+.rf-upload:hover{border-color:#2c5f7f}
+.rf-upload-inner{padding:1.5rem;text-align:center;cursor:pointer}
+</style>
+
+<script>
+// Image preview
+document.getElementById('imageInput').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('imgName').textContent = file.name;
+    document.getElementById('imgPreview').style.display = 'block';
+    document.querySelector('.rf-upload-inner').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+});
+
+// Availability label
+document.getElementById('availToggle').addEventListener('change', function() {
+  document.getElementById('availLabel').textContent = this.checked ? 'Available' : 'Unavailable';
+});
+
+// Drag & drop
+const area = document.getElementById('uploadArea');
+area.addEventListener('dragover', e => { e.preventDefault(); area.style.borderColor = '#2c5f7f'; });
+area.addEventListener('dragleave', () => { area.style.borderColor = '#e5e7eb'; });
+area.addEventListener('drop', e => {
+  e.preventDefault();
+  area.style.borderColor = '#e5e7eb';
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('imageInput').files = dt.files;
+    document.getElementById('imageInput').dispatchEvent(new Event('change'));
+  }
+});
+</script>
+{% endblock %}

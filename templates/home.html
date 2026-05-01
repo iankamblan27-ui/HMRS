@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - House of Marley Garden Resort & Leisure{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>House of Marley Garden Resort & Leisure</h1>
+        <p>Cottages • Rooms • Gazebo • Karaoke — Tupi, South Cotabato</p>
+        <a href="/reserve/" class="btn btn-primary">Make a Reservation</a>
+    </div>
+</section>
+
+<!-- Availability Checker -->
+<section class="availability-checker">
+    <div class="container">
+        <div class="avail-card">
+            <form id="availForm" class="avail-form">
+                <div class="avail-input-group">
+                    <label for="checkDate">DATE</label>
+                    <input type="date" id="checkDate" name="date" placeholder="Add date">
+                </div>
+                
+                <div class="avail-input-group">
+                    <label for="roomType">TYPE</label>
+                    <select id="roomType" name="room_type">
+                        <option value="">All Types</option>
+                        <option value="cottage">Cottage</option>
+                        <option value="big_kubo">Big Kubo</option>
+                        <option value="gazebo">Gazebo</option>
+                        <option value="single_room">Single Room</option>
+                        <option value="twin_bed">Twin Bed</option>
+                        <option value="family_room">Family Room</option>
+                        <option value="karaoke">Karaoke</option>
+                    </select>
+                </div>
+                
+                <div class="avail-input-group">
+                    <label for="guestCount">GUESTS</label>
+                    <select id="guestCount" name="guests">
+                        <option value="">Any</option>
+                        <option value="1">1 Guest</option>
+                        <option value="2">2 Guests</option>
+                        <option value="3">3 Guests</option>
+                        <option value="4">4 Guests</option>
+                        <option value="5">5 Guests</option>
+                        <option value="6">6 Guests</option>
+                        <option value="8">8 Guests</option>
+                        <option value="10">10+ Guests</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="avail-booking-btn">
+                    CHECK AVAILABILITY →
+                </button>
+            </form>
+            
+            <!-- Results Section -->
+            <div id="availResults" class="avail-results" style="display:none;">
+                <div class="avail-results-header">
+                    <div>
+                        <h3 id="availResultsTitle">Availability for <span id="resultDate"></span></h3>
+                        <p id="availResultsCount" class="avail-results-count"></p>
+                    </div>
+                    <button onclick="closeResults()" class="avail-close-btn">×</button>
+                </div>
+                <div id="availList" class="avail-list"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Entrance Rates + Slider -->
+<section class="entrance-rates">
+    <div class="container">
+        <div class="entrance-layout">
+
+            <!-- LEFT: Rates -->
+            <div class="entrance-left">
+                <div class="section-label">Welcome to</div>
+                <h2 class="entrance-title">House of Marley<br>Garden Resort & Leisure</h2>
+                <p class="entrance-desc">Located along the National Highway corner Salada Street, Barangay Poblacion, Tupi, South Cotabato. A perfect place for families, tourists, and event organizers.</p>
+
+                <div class="entrance-rates-cards">
+                    <h3 class="rates-heading">Entrance Rates</h3>
+
+                    <div class="rate-card day">
+                        <div class="rate-time">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                            Day Rate <span>8AM – 4PM</span>
+                        </div>
+                        <div class="rate-item"><span>Adult</span><span>Php 80.00</span></div>
+                        <div class="rate-item"><span>Kid (3ft below)</span><span>Php 50.00</span></div>
+                    </div>
+
+                    <div class="rate-card night">
+                        <div class="rate-time">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                            Night Rate <span>3PM – 8PM</span>
+                        </div>
+                        <div class="rate-item"><span>Adult</span><span>Php 80.00</span></div>
+                        <div class="rate-item"><span>Kid (3ft below)</span><span>Php 50.00</span></div>
+                    </div>
+
+                    <div class="rate-note">
+                        For exclusive booking: <strong>09399021473</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Slider -->
+            <div class="entrance-right">
+                <div class="slider">
+                    <div class="slides">
+                        <div class="slide active">
+                            <img src="/static/img/bg.png" alt="House of Marley Resort">
+                            <div class="slide-caption">Beautiful Garden Setting</div>
+                        </div>
+                        <div class="slide">
+                            <img src="/static/img/favicon.jpg" alt="House of Marley Resort">
+                            <div class="slide-caption">Relax & Unwind</div>
+                        </div>
+                        <div class="slide">
+                            <img src="/static/img/bg.png" alt="House of Marley Resort">
+                            <div class="slide-caption">Perfect for Events</div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <button class="slider-btn prev" onclick="changeSlide(-1)">&#8249;</button>
+                    <button class="slider-btn next" onclick="changeSlide(1)">&#8250;</button>
+
+                    <!-- Dots -->
+                    <div class="slider-dots">
+                        <span class="dot active" onclick="goToSlide(0)"></span>
+                        <span class="dot" onclick="goToSlide(1)"></span>
+                        <span class="dot" onclick="goToSlide(2)"></span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="features">
+    <div class="container">
+        <div class="section-label" style="text-align:center;">What We Offer</div>
+        <h2 class="features-title">Experience the Best of House of Marley</h2>
+        <div class="features-grid">
+
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=600&q=80" alt="Cottages & Kubo">
+                    <div class="feature-img-overlay">
+                        <span class="feature-badge">From Php 700</span>
+                    </div>
+                </div>
+                <div class="feature-body">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </div>
+                    <h3>Cottages & Kubo</h3>
+                    <p>Cozy cottages and big kubos for families and groups. Perfect for day use and overnight stays.</p>
+                    <a href="/reserve/" class="feature-link">View Details →</a>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80" alt="Room Accommodations">
+                    <div class="feature-img-overlay">
+                        <span class="feature-badge">From Php 1,499</span>
+                    </div>
+                </div>
+                <div class="feature-body">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+                    </div>
+                    <h3>Room Accommodations</h3>
+                    <p>Single, Twin Bed, and Family Rooms with promo rates. Air-conditioned with private bathrooms.</p>
+                    <a href="/reserve/" class="feature-link">View Details →</a>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=600&q=80" alt="Gazebo Area">
+                    <div class="feature-img-overlay">
+                        <span class="feature-badge">From Php 3,000</span>
+                    </div>
+                </div>
+                <div class="feature-body">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    </div>
+                    <h3>Gazebo Area</h3>
+                    <p>Spacious gazebo perfect for events, gatherings, and celebrations. Day and night rates available.</p>
+                    <a href="/reserve/" class="feature-link">View Details →</a>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=600&q=80" alt="Karaoke">
+                    <div class="feature-img-overlay">
+                        <span class="feature-badge">Php 800</span>
+                    </div>
+                </div>
+                <div class="feature-body">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    </div>
+                    <h3>Karaoke</h3>
+                    <p>Enjoy karaoke entertainment with friends and family. Complete sound system included.</p>
+                    <a href="/reserve/" class="feature-link">View Details →</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set min date to today
+    const dateInput = document.getElementById('checkDate');
+    if (dateInput) {
+        dateInput.min = new Date().toISOString().split('T')[0];
+    }
+
+    // Availability Checker
+    document.getElementById('availForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const date = document.getElementById('checkDate').value;
+        const roomType = document.getElementById('roomType').value;
+        const guests = document.getElementById('guestCount').value;
+        
+        if (!date) {
+            alert('Please select a date');
+            return;
+        }
+        
+        try {
+            let url = `/api/check-availability/?date=${date}`;
+            if (roomType) url += `&room_type=${roomType}`;
+            if (guests) url += `&guests=${guests}`;
+            
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            displayResults(data, date);
+        } catch (error) {
+            alert('Error checking availability. Please try again.');
+        }
+    });
+    
+    function displayResults(data, date) {
+        const resultsDiv = document.getElementById('availResults');
+        const resultDate = document.getElementById('resultDate');
+        const resultsCount = document.getElementById('availResultsCount');
+        const availList = document.getElementById('availList');
+        
+        // Format date
+        const dateObj = new Date(date + 'T00:00:00');
+        resultDate.textContent = dateObj.toLocaleDateString('en-US', { 
+            month: 'short', 
+            day: 'numeric', 
+            year: 'numeric' 
+        });
+        
+        // Build results HTML
+        let html = '';
+        
+        if (data.is_blocked_all) {
+            resultsCount.textContent = 'Resort closed on this date';
+            html = `
+                <div class="avail-alert avail-alert-closed">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+                    </svg>
+                    <div>
+                        <strong>Resort Closed</strong>
+                        <p>${data.blocked_reason || 'All facilities are closed on this date.'}</p>
+                    </div>
+                </div>
+            `;
+        } else if (data.facilities.length === 0) {
+            resultsCount.textContent = 'No facilities match your criteria';
+            html = `
+                <div class="avail-alert avail-alert-none">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="15" y1="9" x2="9" y2="15"/>
+                        <line x1="9" y1="9" x2="15" y2="15"/>
+                    </svg>
+                    <div>
+                        <strong>No Facilities Available</strong>
+                        <p>Try selecting a different date or adjusting your filters.</p>
+                    </div>
+                </div>
+            `;
+        } else {
+            const availableCount = data.facilities.filter(f => f.available > 0 && !f.is_blocked).length;
+            resultsCount.textContent = `${data.facilities.length} found • ${availableCount} available`;
+            
+            data.facilities.forEach(facility => {
+                const bookedPercent = ((facility.booked / facility.total) * 100).toFixed(0);
+                const statusClass = facility.available === 0 ? 'full' : 
+                                   facility.available <= 2 ? 'limited' : 'available';
+                
+                html += `
+                    <div class="avail-item">
+                        <div class="avail-item-top">
+                            <div>
+                                <h4>${facility.name}</h4>
+                                <span class="avail-type">${facility.type}</span>
+                            </div>
+                            <span class="avail-badge avail-badge-${statusClass}">
+                                ${facility.available === 0 ? 'Full' : 
+                                  facility.is_blocked ? 'Closed' : 
+                                  `${facility.available} Available`}
+                            </span>
+                        </div>
+                        
+                        <div class="avail-item-bar">
+                            <div class="avail-bar-fill avail-bar-${statusClass}" style="width: ${bookedPercent}%"></div>
+                        </div>
+                        
+                        <div class="avail-item-bottom">
+                            <span>${facility.booked} of ${facility.total} booked</span>
+                            ${facility.available > 0 && !facility.is_blocked ? 
+                                `<span class="avail-price">₱${facility.price.toLocaleString()}/night</span>` : 
+                                ''
+                            }
+                        </div>
+                        
+                        ${facility.available > 0 && !facility.is_blocked ? 
+                            `<a href="/reserve/?room_id=${facility.id}&date=${date}" class="avail-btn">Book Now →</a>` :
+                            facility.is_blocked ?
+                            `<div class="avail-closed">🚫 ${facility.blocked_reason || 'Closed'}</div>` :
+                            ''
+                        }
+                    </div>
+                `;
+            });
+        }
+        
+        availList.innerHTML = html;
+        resultsDiv.style.display = 'block';
+        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    
+    function closeResults() {
+        document.getElementById('availResults').style.display = 'none';
+    }
+
+    // Slider code
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    let autoSlide = setInterval(() => changeSlide(1), 4000);
+
+    function updateSlider() {
+        slides.forEach(s => s.classList.remove('active'));
+        dots.forEach(d => d.classList.remove('active'));
+        slides[currentSlide].classList.add('active');
+        dots[currentSlide].classList.add('active');
+    }
+
+    function changeSlide(dir) {
+        currentSlide = (currentSlide + dir + slides.length) % slides.length;
+        updateSlider();
+        resetAuto();
+    }
+
+    function goToSlide(n) {
+        currentSlide = n;
+        updateSlider();
+        resetAuto();
+    }
+
+    function resetAuto() {
+        clearInterval(autoSlide);
+        autoSlide = setInterval(() => changeSlide(1), 4000);
+    }
+</script>
+{% endblock %}

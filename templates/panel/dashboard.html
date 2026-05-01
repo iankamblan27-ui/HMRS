@@ -1,0 +1,370 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block nav_dashboard %}on{% endblock %}
+{% block breadcrumb %}<span>/</span><span>Dashboard</span>{% endblock %}
+
+{% block content %}
+
+<!-- Period Filter -->
+<div class="dash-filter-bar">
+  <span class="dash-filter-label">Period:</span>
+  <div class="dash-tabs">
+    <a href="?period=today" class="dash-tab {% if period == 'today' %}active{% endif %}">Today</a>
+    <a href="?period=week"  class="dash-tab {% if period == 'week'  %}active{% endif %}">This Week</a>
+    <a href="?period=month" class="dash-tab {% if period == 'month' %}active{% endif %}">This Month</a>
+    <a href="?period=year"  class="dash-tab {% if period == 'year'  %}active{% endif %}">This Year</a>
+    <a href="?period=all"   class="dash-tab {% if period == 'all'   %}active{% endif %}">All Time</a>
+  </div>
+</div>
+
+<!-- Income highlight -->
+<div class="dash-income">
+  <div class="dash-income-main">
+    <div class="dash-income-lbl">Total Income — {{ period_label }}</div>
+    <div class="dash-income-val">₱{{ period_revenue|floatformat:2 }}</div>
+    <div class="dash-income-sub">Confirmed &amp; completed bookings</div>
+  </div>
+  <div class="dash-income-grid">
+    <div class="dash-istat">
+      <div class="dash-istat-num">{{ period_bookings }}</div>
+      <div class="dash-istat-lbl">Bookings</div>
+    </div>
+    <div class="dash-istat">
+      <div class="dash-istat-num">{{ period_guests|default:"0" }}</div>
+      <div class="dash-istat-lbl">Guests</div>
+    </div>
+    <div class="dash-istat">
+      <div class="dash-istat-num" style="color:#16a34a">{{ period_confirmed }}</div>
+      <div class="dash-istat-lbl">Confirmed</div>
+    </div>
+    <div class="dash-istat">
+      <div class="dash-istat-num" style="color:#ef4444">{{ period_cancelled }}</div>
+      <div class="dash-istat-lbl">Cancelled</div>
+    </div>
+  </div>
+</div>
+
+<!-- Status cards -->
+<div class="stats">
+  <div class="sc sc-blue">
+    <div class="sc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+    <div class="sc-val">{{ total_bookings }}</div>
+    <div class="sc-lbl">Total Bookings</div>
+    <a href="/panel/bookings/" class="sc-lnk">View all →</a>
+  </div>
+  <div class="sc sc-yellow">
+    <div class="sc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+    <div class="sc-val">{{ pending_bookings }}</div>
+    <div class="sc-lbl">Pending</div>
+    <a href="/panel/bookings/?status=pending" class="sc-lnk">Review →</a>
+  </div>
+  <div class="sc sc-green">
+    <div class="sc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+    <div class="sc-val">{{ confirmed_bookings }}</div>
+    <div class="sc-lbl">Confirmed</div>
+    <a href="/panel/bookings/?status=confirmed" class="sc-lnk">View →</a>
+  </div>
+  <div class="sc sc-teal">
+    <div class="sc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+    <div class="sc-val">{{ completed_bookings }}</div>
+    <div class="sc-lbl">Completed</div>
+  </div>
+  <div class="sc sc-red">
+    <div class="sc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+    <div class="sc-val">{{ cancelled_bookings }}</div>
+    <div class="sc-lbl">Cancelled</div>
+  </div>
+  <div class="sc sc-purple">
+    <div class="sc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+    <div class="sc-val">{{ total_users }}</div>
+    <div class="sc-lbl">Registered Guests</div>
+    <a href="/panel/customers/" class="sc-lnk">View →</a>
+  </div>
+</div>
+
+<!-- Charts row -->
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1rem">
+
+  <!-- Daily bookings line chart -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem">
+      <div style="font-weight:700;font-size:.85rem;color:var(--text)">Bookings — Last 30 Days</div>
+    </div>
+    <canvas id="chartDaily" height="100"></canvas>
+  </div>
+
+  <!-- Status donut -->
+  <div class="card" style="display:flex;flex-direction:column;align-items:center">
+    <div style="font-weight:700;font-size:.85rem;color:var(--text);margin-bottom:.85rem;align-self:flex-start">Booking Status</div>
+    <canvas id="chartStatus" height="160" style="max-width:160px"></canvas>
+    <div id="chartStatusLegend" style="margin-top:.85rem;display:flex;flex-direction:column;gap:.35rem;width:100%"></div>
+  </div>
+
+</div>
+
+<!-- Revenue by facility bar chart -->
+<div class="card" style="margin-bottom:1rem">
+  <div style="font-weight:700;font-size:.85rem;color:var(--text);margin-bottom:.85rem">Revenue by Facility</div>
+  <canvas id="chartRooms" height="80"></canvas>
+</div>
+
+<!-- Mid row -->
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem">
+
+  <!-- Upcoming check-ins -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem">
+      <div style="font-weight:700;font-size:.85rem;color:var(--text)">Upcoming Check-ins</div>
+      <span style="font-size:.7rem;color:var(--muted)">Next 7 days</span>
+    </div>
+    {% if upcoming_checkins %}
+    <div style="display:flex;flex-direction:column;gap:.6rem">
+      {% for b in upcoming_checkins %}
+      <div style="display:flex;align-items:center;gap:.6rem">
+        <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;font-weight:700;font-size:.68rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{ b.guest_name|first|upper }}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:.8rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.guest_name }}</div>
+          <div style="font-size:.68rem;color:var(--muted)">{{ b.room.name }}</div>
+        </div>
+        <div style="font-size:.72rem;font-weight:700;color:var(--p);white-space:nowrap">{{ b.check_in|date:"M d" }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><p>No check-ins in the next 7 days.</p></div>
+    {% endif %}
+  </div>
+
+  <!-- Recent Chat Messages -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem">
+      <div style="font-weight:700;font-size:.85rem;color:var(--text)">Recent Chats</div>
+      {% if total_unread_chats > 0 %}
+      <span style="background:#ef4444;color:#fff;font-size:.68rem;font-weight:700;padding:.2rem .5rem;border-radius:12px">{{ total_unread_chats }} New</span>
+      {% endif %}
+    </div>
+    {% if recent_chats %}
+    <div style="display:flex;flex-direction:column;gap:.6rem">
+      {% for chat in recent_chats %}
+      <a href="/panel/chats/{{ chat.id }}/" style="display:flex;align-items:center;gap:.6rem;text-decoration:none;padding:.5rem;border-radius:6px;transition:background .2s" onmouseover="this.style.background='#f9fafb'" onmouseout="this.style.background='transparent'">
+        <div style="width:28px;height:28px;border-radius:50%;background:#10b981;color:#fff;font-weight:700;font-size:.68rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{ chat.visitor_name|first|upper }}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:.8rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ chat.visitor_name }}</div>
+          <div style="font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ chat.messages.last.message|truncatewords:5 }}</div>
+        </div>
+        {% if chat.get_unread_count > 0 %}
+        <div style="background:#ef4444;color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .4rem;border-radius:10px;min-width:18px;text-align:center">{{ chat.get_unread_count }}</div>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    <a href="/panel/chats/" style="display:block;text-align:center;margin-top:.75rem;font-size:.75rem;color:var(--p);font-weight:600;text-decoration:none">View All Chats →</a>
+    {% else %}
+    <div class="empty-state"><p>No chat messages yet.</p></div>
+    {% endif %}
+  </div>
+
+  <!-- Popular facilities -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem">
+      <div style="font-weight:700;font-size:.85rem;color:var(--text)">Popular Facilities</div>
+      <span style="font-size:.7rem;color:var(--muted)">By bookings</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.75rem">
+      {% for room in popular_rooms %}
+      <div style="display:flex;align-items:center;gap:.6rem">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:.78rem;font-weight:600;color:var(--text);margin-bottom:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ room.name }}</div>
+          <div style="height:4px;background:#f3f4f6;border-radius:2px;overflow:hidden">
+            <div style="height:100%;background:linear-gradient(90deg,var(--p),#a78bfa);border-radius:2px;width:{% widthratio room.booking_count total_bookings|default:1 100 %}%;min-width:4px"></div>
+          </div>
+        </div>
+        <div style="font-size:.75rem;font-weight:700;color:#555;min-width:18px;text-align:right">{{ room.booking_count }}</div>
+      </div>
+      {% empty %}<div class="empty-state"><p>No data yet.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Recent bookings for selected period -->
+<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem">
+    <div>
+      <div style="font-weight:700;font-size:.85rem;color:var(--text)">Recent Bookings — {{ period_label }}</div>
+      <div style="font-size:.7rem;color:var(--muted);margin-top:2px">Latest 8 reservations in selected period</div>
+    </div>
+    <a href="/panel/bookings/" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  {% if recent_bookings %}
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>#</th><th>Guest</th><th>Facility</th><th>Check-in</th><th>Total</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for b in recent_bookings %}
+        <tr>
+          <td><a href="/panel/bookings/{{ b.id }}/" style="color:var(--p);font-weight:700">#{{ b.id }}</a></td>
+          <td>
+            <div class="g-cell">
+              <div class="g-av">{{ b.guest_name|first|upper }}</div>
+              <div><div class="g-name">{{ b.guest_name }}</div><div class="g-email">{{ b.guest_email }}</div></div>
+            </div>
+          </td>
+          <td style="font-size:.78rem">{{ b.room.name }}</td>
+          <td style="white-space:nowrap">{{ b.check_in|date:"M d, Y" }}</td>
+          <td style="font-weight:700">₱{{ b.total_price|floatformat:0 }}</td>
+          <td><span class="bdg bdg-{{ b.status }}">{{ b.get_status_display }}</span></td>
+          <td><a href="/panel/bookings/{{ b.id }}/" class="btn btn-secondary btn-sm">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="ei">📋</div><p>No bookings for {{ period_label|lower }}.</p></div>
+  {% endif %}
+</div>
+
+<style>
+.sc-ico{color:var(--muted);margin-bottom:.3rem}
+.sc-ico svg{display:block}
+
+/* Period filter */
+.dash-filter-bar{display:flex;align-items:center;gap:.85rem;margin-bottom:1.1rem;flex-wrap:wrap}
+.dash-filter-label{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.dash-tabs{display:flex;gap:.3rem;background:#fff;border-radius:9px;padding:.3rem;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.dash-tab{padding:.35rem .85rem;border-radius:7px;font-size:.75rem;font-weight:600;color:#6b7280;text-decoration:none;transition:all .15s;white-space:nowrap}
+.dash-tab:hover{background:#f3f4f6;color:var(--text)}
+.dash-tab.active{background:var(--p);color:#fff;box-shadow:0 2px 8px rgba(124,58,237,.25)}
+
+/* Income card */
+.dash-income{background:linear-gradient(135deg,#1a3a4f,#2c5f7f);border-radius:14px;padding:1.35rem 1.5rem;margin-bottom:1.1rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;box-shadow:0 4px 18px rgba(44,95,127,.25)}
+.dash-income-main{}
+.dash-income-lbl{font-size:.72rem;font-weight:600;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.35rem}
+.dash-income-val{font-size:2rem;font-weight:800;color:#fff;line-height:1;margin-bottom:.3rem}
+.dash-income-sub{font-size:.72rem;color:rgba(255,255,255,.55)}
+.dash-income-grid{display:flex;gap:1.5rem;flex-wrap:wrap}
+.dash-istat{text-align:center}
+.dash-istat-num{font-size:1.35rem;font-weight:800;color:#fff;line-height:1}
+.dash-istat-lbl{font-size:.65rem;color:rgba(255,255,255,.6);margin-top:.2rem;text-transform:uppercase;letter-spacing:.4px}
+</style>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = '#9ca3af';
+
+// ── Daily bookings line chart ──────────────────────────────────────────────
+const dailyLabels   = {{ chart_daily_labels|safe }};
+const dailyCounts   = {{ chart_daily_counts|safe }};
+const dailyRevenues = {{ chart_daily_revenues|safe }};
+
+new Chart(document.getElementById('chartDaily'), {
+  type: 'line',
+  data: {
+    labels: dailyLabels,
+    datasets: [
+      {
+        label: 'Bookings',
+        data: dailyCounts,
+        borderColor: '#7c3aed',
+        backgroundColor: 'rgba(124,58,237,.08)',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: '#7c3aed',
+        tension: 0.4,
+        fill: true,
+        yAxisID: 'y',
+      },
+      {
+        label: 'Revenue (₱)',
+        data: dailyRevenues,
+        borderColor: '#16a34a',
+        backgroundColor: 'rgba(22,163,74,.06)',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: '#16a34a',
+        tension: 0.4,
+        fill: true,
+        yAxisID: 'y1',
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { position: 'top', labels: { boxWidth: 10, padding: 12 } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+      y:  { position: 'left',  grid: { color: '#f3f4f6' }, ticks: { stepSize: 1 } },
+      y1: { position: 'right', grid: { display: false }, ticks: { callback: v => '₱' + v.toLocaleString() } },
+    }
+  }
+});
+
+// ── Status donut ───────────────────────────────────────────────────────────
+const statusLabels = {{ chart_status_labels|safe }};
+const statusData   = {{ chart_status_data|safe }};
+const statusColors = ['#f59e0b','#16a34a','#3b82f6','#ef4444'];
+
+new Chart(document.getElementById('chartStatus'), {
+  type: 'doughnut',
+  data: {
+    labels: statusLabels,
+    datasets: [{ data: statusData, backgroundColor: statusColors, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    cutout: '68%',
+    plugins: { legend: { display: false } },
+  }
+});
+
+// Build custom legend
+const legend = document.getElementById('chartStatusLegend');
+statusLabels.forEach((lbl, i) => {
+  const total = statusData.reduce((a,b) => a+b, 0);
+  const pct   = total > 0 ? Math.round(statusData[i] / total * 100) : 0;
+  legend.innerHTML += `
+    <div style="display:flex;align-items:center;justify-content:space-between;font-size:.72rem">
+      <div style="display:flex;align-items:center;gap:.4rem">
+        <span style="width:9px;height:9px;border-radius:50%;background:${statusColors[i]};flex-shrink:0;display:inline-block"></span>
+        <span style="color:#555">${lbl}</span>
+      </div>
+      <span style="font-weight:700;color:var(--text)">${statusData[i]} <span style="color:var(--muted);font-weight:400">(${pct}%)</span></span>
+    </div>`;
+});
+
+// ── Revenue by facility bar ────────────────────────────────────────────────
+const roomLabels   = {{ chart_room_labels|safe }};
+const roomRevenues = {{ chart_room_revenues|safe }};
+
+new Chart(document.getElementById('chartRooms'), {
+  type: 'bar',
+  data: {
+    labels: roomLabels,
+    datasets: [{
+      label: 'Revenue (₱)',
+      data: roomRevenues,
+      backgroundColor: 'rgba(124,58,237,.75)',
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: '#f3f4f6' }, ticks: { callback: v => '₱' + v.toLocaleString() } }
+    }
+  }
+});
+</script>
+{% endblock %}
+
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Reserve — Step 2{% endblock %}
+
+{% block content %}
+<div class="wiz-wrap">
+  <div class="container">
+
+    <!-- Progress -->
+    <div class="wiz-progress">
+      <div class="wiz-step wiz-done">
+        <div class="wiz-dot">✓</div>
+        <div class="wiz-step-label">Facility & Dates</div>
+      </div>
+      <div class="wiz-line wiz-line-done"></div>
+      <div class="wiz-step wiz-active">
+        <div class="wiz-dot">2</div>
+        <div class="wiz-step-label">Your Details</div>
+      </div>
+      <div class="wiz-line"></div>
+      <div class="wiz-step">
+        <div class="wiz-dot">3</div>
+        <div class="wiz-step-label">Confirm</div>
+      </div>
+    </div>
+
+    <div class="wiz-layout">
+
+      <!-- MAIN -->
+      <div class="wiz-main">
+        <div class="wiz-card">
+          <div class="wiz-card-head">
+            <div class="wiz-card-icon">👤</div>
+            <div>
+              <div class="wiz-card-title">Your Contact Details</div>
+              <div class="wiz-card-sub">We'll use this to confirm your reservation</div>
+            </div>
+          </div>
+
+          <form method="post" action="/reserve/step3/">
+            {% csrf_token %}
+            <input type="hidden" name="room_id"     value="{{ room.id }}">
+            <input type="hidden" name="check_in"    value="{{ check_in }}">
+            <input type="hidden" name="check_out"   value="{{ check_out }}">
+            <input type="hidden" name="guests"      value="{{ guests }}">
+            <input type="hidden" name="total_price" value="{{ total_price }}">
+
+            <div class="s2-grid">
+              <div class="wiz-section">
+                <div class="wiz-section-label">Full Name</div>
+                <input type="text" name="guest_name" value="{{ guest_name }}" class="wiz-input" required placeholder="Juan Dela Cruz">
+              </div>
+              <div class="wiz-section">
+                <div class="wiz-section-label">Email Address</div>
+                <input type="email" name="guest_email" value="{{ guest_email }}" class="wiz-input" required placeholder="you@email.com">
+              </div>
+              <div class="wiz-section s2-full">
+                <div class="wiz-section-label">Phone Number</div>
+                <input type="tel" name="guest_phone" class="wiz-input" required placeholder="09XXXXXXXXX">
+              </div>
+              <div class="wiz-section s2-full">
+                <div class="wiz-section-label">Special Requests <span style="font-weight:400;color:#9ca3af;text-transform:none;letter-spacing:0">(optional)</span></div>
+                <textarea name="special_requests" class="wiz-input" rows="3" placeholder="Any special arrangements or requests…"></textarea>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:.75rem;margin-top:.25rem">
+              <a href="/reserve/?room_id={{ room.id }}" class="wiz-btn-back">← Back</a>
+              <button type="submit" class="wiz-btn-primary">
+                Continue to Payment
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="wiz-side">
+        <div class="wiz-card">
+          <div class="wiz-summary-title">Summary</div>
+          <div class="wiz-room-preview">
+            {% if room.image %}<img src="{{ room.image.url }}" alt="{{ room.name }}">
+            {% elif room.room_type == 'cottage' %}<img src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=200&q=70" alt="">
+            {% elif room.room_type == 'big_kubo' %}<img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=200&q=70" alt="">
+            {% elif room.room_type == 'gazebo' %}<img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=200&q=70" alt="">
+            {% elif room.room_type == 'single_room' %}<img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=200&q=70" alt="">
+            {% elif room.room_type == 'twin_bed' %}<img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=200&q=70" alt="">
+            {% elif room.room_type == 'family_room' %}<img src="https://images.unsplash.com/photo-1586105251261-72a756497a11?w=200&q=70" alt="">
+            {% elif room.room_type == 'karaoke' %}<img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=200&q=70" alt="">
+            {% else %}<img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=200&q=70" alt="">{% endif %}
+            <div>
+              <div class="wiz-room-preview-name">{{ room.name }}</div>
+              <div class="wiz-room-preview-type">{{ room.get_room_type_display }}</div>
+            </div>
+          </div>
+          <div class="sum-row"><span>Check-in</span><strong>{{ check_in }}</strong></div>
+          <div class="sum-row"><span>Check-out</span><strong>{{ check_out }}</strong></div>
+          <div class="sum-row"><span>Guests</span><strong>{{ guests }} pax</strong></div>
+          <div class="sum-divider"></div>
+          <div class="sum-row sum-total"><span>Total</span><strong>₱{{ total_price }}</strong></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% include 'reserve/_wiz_styles.html' %}
+<style>
+.s2-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+.s2-full{grid-column:1/-1}
+@media(max-width:600px){.s2-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}

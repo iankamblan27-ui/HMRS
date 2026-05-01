@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% block title %}My Reservations - House of Marley Garden Resort{% endblock %}
+
+{% block content %}
+<div class="cd-wrap">
+
+  <!-- Banner -->
+  <div class="cd-banner">
+    <div class="container" style="position:relative;z-index:1">
+      <div class="cd-banner-top">
+        <div>
+          <h1 class="cd-banner-title">My Reservations</h1>
+          <p class="cd-banner-sub">Here are all your bookings.</p>
+        </div>
+        <a href="/reserve/" class="cd-banner-btn">+ New Reservation</a>
+      </div>
+      <div class="cd-banner-stats">
+        <div class="cd-bstat">
+          <div class="cd-bstat-val">{{ total_bookings }}</div>
+          <div class="cd-bstat-lbl">Total</div>
+        </div>
+        <div class="cd-bstat-divider"></div>
+        <div class="cd-bstat">
+          <div class="cd-bstat-val">{{ pending_count }}</div>
+          <div class="cd-bstat-lbl">Pending</div>
+        </div>
+        <div class="cd-bstat-divider"></div>
+        <div class="cd-bstat">
+          <div class="cd-bstat-val">{{ confirmed_count }}</div>
+          <div class="cd-bstat-lbl">Confirmed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:2rem">
+
+    <!-- Bookings -->
+    {% if bookings %}
+    <div class="cd-list">
+      {% for booking in bookings %}
+      <div class="cd-card">
+
+        <!-- Left: icon + name -->
+        <div class="cd-card-icon">
+          {% if booking.room.room_type == 'cottage' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          {% elif booking.room.room_type == 'big_kubo' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          {% elif booking.room.room_type == 'gazebo' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          {% elif booking.room.room_type == 'karaoke' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          {% else %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          {% endif %}
+        </div>
+
+        <!-- Middle: info -->
+        <div class="cd-card-info">
+          <div class="cd-card-name">
+            <a href="/booking/{{ booking.id }}/">{{ booking.room.name }}</a>
+            <span class="cd-badge cd-badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+          </div>
+          <div class="cd-card-meta">
+            <span>#{{ booking.id }}</span>
+            <span class="cd-dot">·</span>
+            <span>{{ booking.check_in|date:"M d" }} → {{ booking.check_out|date:"M d, Y" }}</span>
+            <span class="cd-dot">·</span>
+            <span>{{ booking.guests }} pax</span>
+          </div>
+        </div>
+
+        <!-- Right: price + action -->
+        <div class="cd-card-right">
+          <div class="cd-card-price">Php {{ booking.total_price|floatformat:2 }}</div>
+          <div class="cd-card-actions">
+            <a href="/booking/{{ booking.id }}/" class="cd-card-link">Details →</a>
+            {% if booking.status == 'confirmed' %}
+            <a href="/booking/{{ booking.id }}/pass/" class="cd-card-pass">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Pass
+            </a>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="cd-empty">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <h3>No reservations yet</h3>
+      <p>Start exploring our cottages, rooms, and facilities!</p>
+      <a href="/rooms/" class="cd-browse-btn">Browse Accommodations</a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<style>
+.cd-wrap { padding: 0 0 4rem; background: #f8f9fb; min-height: 70vh; }
+
+/* Banner */
+.cd-banner {
+  background: url('/static/img/bg.png') center/cover no-repeat;
+  width: 100%; position: relative; overflow: hidden;
+  padding: 3.5rem 0 2.5rem; margin-bottom: 0;
+}
+.cd-banner::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(44,95,127,.82), rgba(30,68,96,.9));
+}
+.cd-banner-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;
+}
+.cd-banner-title { font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: .3rem; }
+.cd-banner-sub   { font-size: .9rem; color: rgba(255,255,255,.75); }
+.cd-banner-btn {
+  padding: .65rem 1.35rem; background: rgba(255,255,255,.2);
+  color: #fff; border: 1px solid rgba(255,255,255,.35);
+  border-radius: 9px; font-size: .85rem; font-weight: 600;
+  text-decoration: none; white-space: nowrap; transition: background .2s;
+  flex-shrink: 0;
+}
+.cd-banner-btn:hover { background: rgba(255,255,255,.3); }
+
+/* Banner stats */
+.cd-banner-stats {
+  display: flex; align-items: center; gap: 0;
+  background: rgba(255,255,255,.12); border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.2);
+  overflow: hidden; width: fit-content;
+}
+.cd-bstat { padding: .85rem 2rem; text-align: center; }
+.cd-bstat-val { font-size: 1.6rem; font-weight: 800; color: #fff; line-height: 1; }
+.cd-bstat-lbl { font-size: .72rem; color: rgba(255,255,255,.7); font-weight: 500; margin-top: .2rem; text-transform: uppercase; letter-spacing: .5px; }
+.cd-bstat-divider { width: 1px; background: rgba(255,255,255,.2); align-self: stretch; }
+
+/* Greeting */
+.cd-greeting {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;
+}
+.cd-title { font-size: 1.5rem; font-weight: 800; color: #1a3a4f; margin-bottom: .2rem; }
+.cd-sub   { font-size: .875rem; color: #9ca3af; }
+.cd-new-btn {
+  padding: .6rem 1.25rem; background: #2c5f7f; color: #fff;
+  border-radius: 9px; font-size: .85rem; font-weight: 600;
+  text-decoration: none; transition: background .2s;
+}
+.cd-new-btn:hover { background: #1e4460; }
+
+/* Stats */
+.cd-stats {
+  display: flex; gap: 1rem; margin-bottom: 1.75rem; flex-wrap: wrap;
+}
+.cd-stat {
+  background: #fff; border-radius: 12px; padding: 1rem 1.5rem;
+  box-shadow: 0 1px 6px rgba(0,0,0,.05); min-width: 100px;
+  border-top: 3px solid #2c5f7f;
+}
+.cd-stat-yellow { border-top-color: #f59e0b; }
+.cd-stat-green  { border-top-color: #16a34a; }
+.cd-stat-val { font-size: 1.6rem; font-weight: 800; color: #1a3a4f; line-height: 1; }
+.cd-stat-lbl { font-size: .72rem; color: #9ca3af; font-weight: 500; margin-top: .25rem; text-transform: uppercase; letter-spacing: .5px; }
+
+/* Cards list */
+.cd-list { display: flex; flex-direction: column; gap: .75rem; }
+
+.cd-card {
+  background: #fff; border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(0,0,0,.05);
+  padding: 1.1rem 1.35rem;
+  display: flex; align-items: center; gap: 1rem;
+  transition: box-shadow .2s;
+}
+.cd-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.09); }
+
+.cd-card-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: #f0f4ff; display: flex; align-items: center;
+  justify-content: center; color: #2c5f7f; flex-shrink: 0;
+}
+
+.cd-card-info { flex: 1; min-width: 0; }
+.cd-card-name {
+  display: flex; align-items: center; gap: .6rem;
+  margin-bottom: .3rem; flex-wrap: wrap;
+}
+.cd-card-name a {
+  font-weight: 700; font-size: .95rem; color: #1a3a4f; text-decoration: none;
+}
+.cd-card-name a:hover { color: #2c5f7f; }
+
+.cd-card-meta {
+  font-size: .78rem; color: #9ca3af;
+  display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+}
+.cd-dot { color: #d1d5db; }
+
+/* Badge */
+.cd-badge {
+  display: inline-block; padding: .18rem .6rem;
+  border-radius: 20px; font-size: .68rem; font-weight: 700; white-space: nowrap;
+}
+.cd-badge-pending   { background: #fffbeb; color: #d97706; }
+.cd-badge-confirmed { background: #f0fdf4; color: #16a34a; }
+.cd-badge-cancelled { background: #fef2f2; color: #dc2626; }
+.cd-badge-completed { background: #eff6ff; color: #2563eb; }
+
+.cd-card-right { text-align: right; flex-shrink: 0; }
+.cd-card-price { font-size: .95rem; font-weight: 800; color: #1a3a4f; margin-bottom: .25rem; }
+.cd-card-actions { display: flex; align-items: center; gap: .5rem; justify-content: flex-end; }
+.cd-card-link  { font-size: .75rem; font-weight: 600; color: #2c5f7f; text-decoration: none; }
+.cd-card-link:hover { text-decoration: underline; }
+.cd-card-pass {
+  display: inline-flex; align-items: center; gap: .3rem;
+  padding: .35rem .65rem; background: #2c5f7f;
+  border-radius: 6px; font-size: .7rem;
+  font-weight: 600; color: #fff;
+  text-decoration: none; transition: background .2s;
+}
+.cd-card-pass:hover { background: #1e4460; }
+.cd-card-pass svg { flex-shrink: 0; }
+
+/* Empty */
+.cd-empty {
+  text-align: center; padding: 4rem 2rem;
+  background: #fff; border-radius: 14px;
+  box-shadow: 0 1px 6px rgba(0,0,0,.05);
+}
+.cd-empty svg  { margin: 0 auto 1rem; display: block; }
+.cd-empty h3   { font-size: 1.1rem; font-weight: 700; color: #1a3a4f; margin-bottom: .4rem; }
+.cd-empty p    { font-size: .875rem; color: #9ca3af; margin-bottom: 1.5rem; }
+.cd-browse-btn {
+  display: inline-block; padding: .7rem 1.5rem;
+  background: #2c5f7f; color: #fff; border-radius: 9px;
+  font-size: .875rem; font-weight: 600; text-decoration: none;
+  transition: background .2s;
+}
+.cd-browse-btn:hover { background: #1e4460; }
+
+@media (max-width: 600px) {
+  .cd-card { flex-wrap: wrap; }
+  .cd-card-right { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; }
+  .cd-card-actions { flex: 1; justify-content: flex-end; }
+}
+
+.cd-banner {
+  background: url('/static/img/bg.png') center/cover no-repeat;
+  border-radius: 0;
+  padding: 5rem 0;
+  width: 100%;
+  position: relative; overflow: hidden;
+  margin-bottom: 1.75rem;
+}
+.cd-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(44,95,127,.78), rgba(30,68,96,.88));
+}
+.cd-banner::after { display: none; }
+.cd-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(44,95,127,.75), rgba(30,68,96,.85));
+  border-radius: 14px;
+}
+.cd-banner::after { display: none; }
+.cd-banner-text { position: relative; z-index: 1; }
+.cd-banner-hi  { font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: .25rem; }
+.cd-banner-sub { font-size: .85rem; color: rgba(255,255,255,.75); }
+.cd-banner-btn {
+  position: relative; z-index: 1;
+  padding: .65rem 1.35rem;
+  background: rgba(255,255,255,.2);
+  color: #fff; border: 1px solid rgba(255,255,255,.35);
+  border-radius: 9px; font-size: .85rem; font-weight: 600;
+  text-decoration: none; white-space: nowrap;
+  transition: background .2s;
+}
+.cd-banner-btn:hover { background: rgba(255,255,255,.3); }
+</style>
+{% endblock %}

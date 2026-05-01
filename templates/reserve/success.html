@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Reservation Submitted — House of Marley{% endblock %}
+
+{% block content %}
+<div style="padding:4rem 0;background:#f8f9fb;min-height:80vh">
+  <div class="container">
+    <div style="max-width:560px;margin:0 auto">
+      <div style="background:#fff;border-radius:18px;padding:2.5rem;box-shadow:0 2px 16px rgba(0,0,0,.07);text-align:center">
+
+        <!-- Icon -->
+        <div style="width:72px;height:72px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2c5f7f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+
+        <h1 style="font-size:1.5rem;font-weight:800;color:#1a3a4f;margin-bottom:.4rem">Booking Submitted!</h1>
+        <p style="font-size:.875rem;color:#6b7280;margin-bottom:2rem">
+          {% if booking.payment_status == 'paid' %}
+            Your reservation is <strong style="color:#16a34a">confirmed and paid</strong>.<br>
+            We look forward to welcoming you!
+          {% else %}
+            Your reservation is <strong style="color:#d97706">pending confirmation</strong>.<br>
+            {% if booking.payment_status == 'unpaid' %}
+              Pay now to secure your slot, or pay cash at the resort.
+            {% endif %}
+          {% endif %}
+        </p>
+
+        <!-- Booking details -->
+        <div style="background:#f8f9fb;border-radius:12px;padding:1.25rem;text-align:left;margin-bottom:1.5rem">
+          <div style="font-size:.68rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.85rem">Booking Summary</div>
+          <div style="display:flex;flex-direction:column;gap:.55rem">
+            <div style="display:flex;justify-content:space-between;font-size:.875rem">
+              <span style="color:#9ca3af">Booking ID</span>
+              <span style="font-weight:700;color:#1a3a4f">#{{ booking.id }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.875rem">
+              <span style="color:#9ca3af">Facility</span>
+              <span style="font-weight:600;color:#1a3a4f">{{ booking.room.name }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.875rem">
+              <span style="color:#9ca3af">Check-in</span>
+              <span style="font-weight:600;color:#1a3a4f">{{ booking.check_in|date:"M d, Y" }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.875rem">
+              <span style="color:#9ca3af">Check-out</span>
+              <span style="font-weight:600;color:#1a3a4f">{{ booking.check_out|date:"M d, Y" }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.875rem">
+              <span style="color:#9ca3af">Guests</span>
+              <span style="font-weight:600;color:#1a3a4f">{{ booking.guests }} pax</span>
+            </div>
+            <div style="height:1px;background:#e5e7eb;margin:.2rem 0"></div>
+            <div style="display:flex;justify-content:space-between;font-size:.95rem">
+              <span style="color:#9ca3af;font-weight:600">Total</span>
+              <span style="font-weight:800;color:#2c5f7f">₱{{ booking.total_price|floatformat:2 }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pay now CTA -->
+        {% if booking.payment_status != 'paid' %}
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;text-align:left">
+          <div style="font-size:.78rem;font-weight:700;color:#166534;margin-bottom:.3rem">💳 Pay now to confirm your slot</div>
+          <div style="font-size:.75rem;color:#15803d;margin-bottom:.85rem">Secure your booking instantly via GCash or card, or pay cash at the resort.</div>
+          <a href="/payment/checkout/{{ booking.id }}/"
+             style="display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.8rem 1.25rem;background:#16a34a;color:#fff;border-radius:9px;font-size:.875rem;font-weight:700;text-decoration:none">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Pay ₱{{ booking.total_price|floatformat:2 }} Online
+          </a>
+        </div>
+        {% else %}
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;text-align:center">
+          <div style="font-size:.85rem;font-weight:700;color:#166534;margin-bottom:.3rem">✓ Payment Confirmed</div>
+          <div style="font-size:.75rem;color:#15803d">Your booking is fully paid and confirmed!</div>
+        </div>
+        {% endif %}
+
+        <p style="font-size:.78rem;color:#9ca3af;margin-bottom:1.5rem">
+          Questions? Call <strong style="color:#1a3a4f">09399021473</strong>
+        </p>
+
+        <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+          <a href="/dashboard/" style="padding:.7rem 1.35rem;background:#1a3a4f;color:#fff;border-radius:9px;font-size:.875rem;font-weight:700;text-decoration:none">
+            My Reservations
+          </a>
+          <a href="/reserve/" style="padding:.7rem 1.35rem;background:#f3f4f6;color:#555;border-radius:9px;font-size:.875rem;font-weight:600;text-decoration:none">
+            Book Another
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

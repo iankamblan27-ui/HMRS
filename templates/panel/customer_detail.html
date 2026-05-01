@@ -1,0 +1,90 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}{{ customer.get_full_name|default:customer.username }}{% endblock %}
+{% block nav_customers %}on{% endblock %}
+{% block breadcrumb %}<span>/</span><a href="/panel/customers/">Customers</a><span>/</span><span>{{ customer.get_full_name|default:customer.username }}</span>{% endblock %}
+
+{% block content %}
+<div class="page-hd">
+  <div>
+    <div class="page-title">{{ customer.get_full_name|default:customer.username }}</div>
+    <div class="page-sub">{{ customer.email }}</div>
+  </div>
+  <a href="/panel/customers/" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="detail-grid">
+
+  <!-- LEFT: bookings -->
+  <div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <div style="font-weight:700;font-size:.92rem;color:var(--text)">Booking History</div>
+        <span style="font-size:.78rem;color:var(--muted)">{{ bookings|length }} booking{{ bookings|length|pluralize }}</span>
+      </div>
+      {% if bookings %}
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Facility</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td><a href="/panel/bookings/{{ b.id }}/" style="color:#7c3aed;font-weight:700">#{{ b.id }}</a></td>
+              <td>
+                <div style="font-weight:600;font-size:.83rem">{{ b.room.name }}</div>
+                <div style="font-size:.7rem;color:var(--muted)">{{ b.room.get_room_type_display }}</div>
+              </td>
+              <td>{{ b.check_in|date:"M d, Y" }}</td>
+              <td>{{ b.check_out|date:"M d, Y" }}</td>
+              <td style="font-weight:700;color:var(--text)">Php {{ b.total_price|floatformat:2 }}</td>
+              <td><span class="bdg bdg-{{ b.status }}">{{ b.get_status_display }}</span></td>
+              <td><a href="/panel/bookings/{{ b.id }}/" class="btn btn-secondary btn-sm">Manage</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="ei">📋</div><p>No bookings yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- RIGHT: profile -->
+  <div>
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">👤 Profile</div>
+      <div style="display:flex;flex-direction:column;gap:.75rem">
+        <div class="info-item"><span class="info-lbl">Full Name</span><span class="info-val">{{ customer.get_full_name|default:"—" }}</span></div>
+        <div class="info-item"><span class="info-lbl">Email</span><span class="info-val">{{ customer.email }}</span></div>
+        <div class="info-item"><span class="info-lbl">Username</span><span class="info-val">{{ customer.username }}</span></div>
+        <div class="info-item"><span class="info-lbl">Joined</span><span class="info-val">{{ customer.date_joined|date:"M d, Y" }}</span></div>
+        <div class="info-item"><span class="info-lbl">Last Login</span><span class="info-val">{{ customer.last_login|date:"M d, Y H:i"|default:"Never" }}</span></div>
+        <div class="info-item"><span class="info-lbl">Status</span>
+          <span class="bdg {% if customer.is_active %}bdg-confirmed{% else %}bdg-cancelled{% endif %}">
+            {% if customer.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Summary</div>
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        <div style="display:flex;justify-content:space-between;padding:.5rem .75rem;background:#f9fafb;border-radius:7px">
+          <span style="font-size:.78rem;color:#555">Total Bookings</span>
+          <span style="font-size:.88rem;font-weight:700;color:var(--text)">{{ bookings|length }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.5rem .75rem;background:#f9fafb;border-radius:7px">
+          <span style="font-size:.78rem;color:#555">Total Spent</span>
+          <span style="font-size:.88rem;font-weight:700;color:#7c3aed">Php {{ total_spent|floatformat:2 }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.5rem .75rem;background:#f9fafb;border-radius:7px">
+          <span style="font-size:.78rem;color:#555">Confirmed</span>
+          <span style="font-size:.88rem;font-weight:700;color:#16a34a">{{ bookings|length }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    .chat-reply-section {
+        background: #f9fafb;
+        border: 2px solid #7c3aed;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+    
+    .chat-reply-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #7c3aed;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .chat-reply-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .chat-reply-textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 12px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        resize: vertical;
+        transition: border-color 0.2s;
+    }
+    
+    .chat-reply-textarea:focus {
+        outline: none;
+        border-color: #7c3aed;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+    }
+    
+    .chat-reply-btn {
+        align-self: flex-start;
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .chat-reply-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+    }
+    
+    .chat-reply-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .chat-success-msg {
+        background: #d1fae5;
+        color: #059669;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 12px;
+        display: none;
+        font-weight: 600;
+    }
+    
+    .chat-error-msg {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 12px;
+        display: none;
+        font-weight: 600;
+    }
+    
+    .chat-stats {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 15px;
+        padding: 12px;
+        background: white;
+        border-radius: 8px;
+    }
+    
+    .chat-stat-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .chat-stat-label {
+        font-size: 11px;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+    
+    .chat-stat-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #111827;
+    }
+</style>
+{% endblock %}
+
+{% block after_field_sets %}
+{% if original %}
+<div class="chat-reply-section">
+    <div class="chat-reply-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Reply to Visitor
+    </div>
+    
+    <div class="chat-stats">
+        <div class="chat-stat-item">
+            <span class="chat-stat-label">Total Messages</span>
+            <span class="chat-stat-value">{{ original.messages.count }}</span>
+        </div>
+        <div class="chat-stat-item">
+            <span class="chat-stat-label">Unread</span>
+            <span class="chat-stat-value" style="color: #ef4444;">{{ original.get_unread_count }}</span>
+        </div>
+        <div class="chat-stat-item">
+            <span class="chat-stat-label">Status</span>
+            <span class="chat-stat-value" style="color: {% if original.status == 'open' %}#10b981{% else %}#9e9e9e{% endif %};">
+                {{ original.get_status_display }}
+            </span>
+        </div>
+    </div>
+    
+    <form class="chat-reply-form" id="chatReplyForm">
+        {% csrf_token %}
+        <textarea 
+            class="chat-reply-textarea" 
+            id="replyMessage" 
+            placeholder="Type your reply to {{ original.visitor_name }}..."
+            required
+        ></textarea>
+        <button type="submit" class="chat-reply-btn" id="sendReplyBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            Send Reply
+        </button>
+    </form>
+    
+    <div class="chat-success-msg" id="successMsg">✓ Reply sent successfully!</div>
+    <div class="chat-error-msg" id="errorMsg">✗ Failed to send reply. Please try again.</div>
+</div>
+
+<script>
+document.getElementById('chatReplyForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const messageInput = document.getElementById('replyMessage');
+    const sendBtn = document.getElementById('sendReplyBtn');
+    const successMsg = document.getElementById('successMsg');
+    const errorMsg = document.getElementById('errorMsg');
+    
+    const message = messageInput.value.trim();
+    if (!message) return;
+    
+    // Disable button
+    sendBtn.disabled = true;
+    sendBtn.innerHTML = '<span>Sending...</span>';
+    
+    // Hide previous messages
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+    
+    try {
+        const response = await fetch('/api/chat/admin/send/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                conversation_id: {{ original.id }},
+                message: message
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            successMsg.style.display = 'block';
+            messageInput.value = '';
+            
+            // Reload page after 1 second to show new message
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            errorMsg.style.display = 'block';
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                Send Reply
+            `;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        errorMsg.style.display = 'block';
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            Send Reply
+        `;
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

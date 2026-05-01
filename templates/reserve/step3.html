@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% block title %}Reserve — Step 3{% endblock %}
+
+{% block content %}
+<div class="wiz-wrap">
+  <div class="container">
+
+    <!-- Progress -->
+    <div class="wiz-progress">
+      <div class="wiz-step wiz-done">
+        <div class="wiz-dot">✓</div>
+        <div class="wiz-step-label">Facility & Dates</div>
+      </div>
+      <div class="wiz-line wiz-line-done"></div>
+      <div class="wiz-step wiz-done">
+        <div class="wiz-dot">✓</div>
+        <div class="wiz-step-label">Your Details</div>
+      </div>
+      <div class="wiz-line wiz-line-done"></div>
+      <div class="wiz-step wiz-active">
+        <div class="wiz-dot">3</div>
+        <div class="wiz-step-label">Confirm</div>
+      </div>
+    </div>
+
+    <div class="wiz-layout">
+
+      <!-- MAIN -->
+      <div class="wiz-main">
+        <div class="wiz-card">
+          <div class="wiz-card-head">
+            <div class="wiz-card-icon">✅</div>
+            <div>
+              <div class="wiz-card-title">Review & Confirm</div>
+              <div class="wiz-card-sub">Check your details and choose a payment method</div>
+            </div>
+          </div>
+
+          <!-- Booking review -->
+          <div class="s3-section">
+            <div class="s3-section-head">
+              <span>Booking Details</span>
+              <a href="/reserve/?room_id={{ room.id }}">Edit</a>
+            </div>
+            <div class="s3-grid">
+              <div class="s3-field"><div class="s3-label">Facility</div><div class="s3-val">{{ room.name }}</div></div>
+              <div class="s3-field"><div class="s3-label">Type</div><div class="s3-val">{{ room.get_room_type_display }}</div></div>
+              <div class="s3-field"><div class="s3-label">Check-in</div><div class="s3-val">{{ check_in }}</div></div>
+              <div class="s3-field"><div class="s3-label">Check-out</div><div class="s3-val">{{ check_out }}</div></div>
+              <div class="s3-field"><div class="s3-label">Guests</div><div class="s3-val">{{ guests }} pax</div></div>
+              <div class="s3-field"><div class="s3-label">Total</div><div class="s3-val s3-price">₱{{ total_price }}</div></div>
+            </div>
+          </div>
+
+          <!-- Guest review -->
+          <div class="s3-section">
+            <div class="s3-section-head">
+              <span>Guest Information</span>
+              <a href="javascript:history.back()">Edit</a>
+            </div>
+            <div class="s3-grid">
+              <div class="s3-field"><div class="s3-label">Name</div><div class="s3-val">{{ guest_name }}</div></div>
+              <div class="s3-field"><div class="s3-label">Email</div><div class="s3-val">{{ guest_email }}</div></div>
+              <div class="s3-field s3-full"><div class="s3-label">Phone</div><div class="s3-val">{{ guest_phone }}</div></div>
+              {% if special_requests %}
+              <div class="s3-field s3-full"><div class="s3-label">Special Requests</div><div class="s3-val">{{ special_requests }}</div></div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Payment form -->
+          <form method="post" action="/reserve/confirm/" id="confirmBookingForm">
+            {% csrf_token %}
+            <input type="hidden" name="room_id"          value="{{ room.id }}">
+            <input type="hidden" name="check_in"         value="{{ check_in }}">
+            <input type="hidden" name="check_out"        value="{{ check_out }}">
+            <input type="hidden" name="guests"           value="{{ guests }}">
+            <input type="hidden" name="total_price"      value="{{ total_price }}">
+            <input type="hidden" name="guest_name"       value="{{ guest_name }}">
+            <input type="hidden" name="guest_email"      value="{{ guest_email }}">
+            <input type="hidden" name="guest_phone"      value="{{ guest_phone }}">
+            <input type="hidden" name="special_requests" value="{{ special_requests }}">
+
+            <div class="s3-section">
+              <div class="s3-section-head"><span>Payment Method</span></div>
+              <div class="pay-options">
+
+                <label class="pay-opt">
+                  <input type="radio" name="payment_method" value="cash" checked>
+                  <div class="pay-card">
+                    <div class="pay-icon">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M6 12h.01M18 12h.01"/></svg>
+                    </div>
+                    <div class="pay-info">
+                      <div class="pay-name">Cash at Resort</div>
+                      <div class="pay-desc">Pay when you arrive</div>
+                    </div>
+                    <div class="pay-check">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="pay-opt">
+                  <input type="radio" name="payment_method" value="gcash" id="gcashOption">
+                  <div class="pay-card">
+                    <div class="pay-icon">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    </div>
+                    <div class="pay-info">
+                      <div class="pay-name">GCash / Card</div>
+                      <div class="pay-desc">Pay now via PayMongo</div>
+                    </div>
+                    <div class="pay-check">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                  </div>
+                </label>
+
+              </div>
+              
+              <!-- Payment Amount Selection (shown when GCash is selected) -->
+              <div id="paymentAmountSection" style="display:none;margin-top:1rem;padding:1rem;background:#f8f9fb;border-radius:10px">
+                <div style="font-size:.75rem;font-weight:700;color:#374151;margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.5px">Payment Amount</div>
+                <div style="display:flex;flex-direction:column;gap:.6rem">
+                  
+                  <label class="amount-opt">
+                    <input type="radio" name="payment_amount" value="30" checked>
+                    <div class="amount-card">
+                      <div class="amount-info">
+                        <div class="amount-name">30% Reservation Fee</div>
+                        <div class="amount-desc">Pay ₱<span id="amount30">{{ total_price|floatformat:2 }}</span> now, rest on arrival</div>
+                      </div>
+                      <div class="amount-check">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      </div>
+                    </div>
+                  </label>
+                  
+                  <label class="amount-opt">
+                    <input type="radio" name="payment_amount" value="100">
+                    <div class="amount-card">
+                      <div class="amount-info">
+                        <div class="amount-name">Full Payment</div>
+                        <div class="amount-desc">Pay ₱{{ total_price }} now, nothing on arrival</div>
+                      </div>
+                      <div class="amount-check">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      </div>
+                    </div>
+                  </label>
+                  
+                </div>
+              </div>
+            </div>
+
+            <!-- Terms -->
+            <label class="s3-terms">
+              <input type="checkbox" required>
+              <span>I agree to the <a href="/about/" target="_blank">terms and conditions</a> and <a href="/about/" target="_blank">cancellation policy</a></span>
+            </label>
+
+            <div style="display:flex;gap:.75rem;margin-top:1.25rem">
+              <a href="javascript:history.back()" class="wiz-btn-back">← Back</a>
+              <button type="submit" class="wiz-btn-primary">
+                Confirm Booking
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="wiz-side">
+        <div class="wiz-card">
+          <div class="wiz-summary-title">Summary</div>
+          <div class="wiz-room-preview">
+            {% if room.image %}<img src="{{ room.image.url }}" alt="{{ room.name }}">
+            {% elif room.room_type == 'cottage' %}<img src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=200&q=70" alt="">
+            {% elif room.room_type == 'big_kubo' %}<img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=200&q=70" alt="">
+            {% elif room.room_type == 'gazebo' %}<img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=200&q=70" alt="">
+            {% elif room.room_type == 'single_room' %}<img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=200&q=70" alt="">
+            {% elif room.room_type == 'twin_bed' %}<img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=200&q=70" alt="">
+            {% elif room.room_type == 'family_room' %}<img src="https://images.unsplash.com/photo-1586105251261-72a756497a11?w=200&q=70" alt="">
+            {% elif room.room_type == 'karaoke' %}<img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=200&q=70" alt="">
+            {% else %}<img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=200&q=70" alt="">{% endif %}
+            <div>
+              <div class="wiz-room-preview-name">{{ room.name }}</div>
+              <div class="wiz-room-preview-type">{{ room.get_room_type_display }}</div>
+            </div>
+          </div>
+          <div class="sum-row"><span>Check-in</span><strong>{{ check_in }}</strong></div>
+          <div class="sum-row"><span>Check-out</span><strong>{{ check_out }}</strong></div>
+          <div class="sum-row"><span>Guests</span><strong>{{ guests }} pax</strong></div>
+          <div class="sum-divider"></div>
+          <div class="sum-row sum-total"><span>Total</span><strong>₱{{ total_price }}</strong></div>
+
+          <div class="s3-help">
+            <div class="s3-help-title">📞 Need help?</div>
+            <div class="s3-help-num">09399021473</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% include 'reserve/_wiz_styles.html' %}
+
+<style>
+/* Review sections */
+.s3-section{margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid #f3f4f6}
+.s3-section:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.s3-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem}
+.s3-section-head span{font-size:.72rem;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.5px}
+.s3-section-head a{font-size:.75rem;color:#2c5f7f;text-decoration:none;font-weight:600}
+.s3-section-head a:hover{text-decoration:underline}
+.s3-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.s3-full{grid-column:1/-1}
+.s3-field{}
+.s3-label{font-size:.65rem;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:.2rem}
+.s3-val{font-size:.875rem;color:#1a3a4f;font-weight:600}
+.s3-price{color:#2c5f7f;font-weight:800;font-size:.95rem}
+
+/* Payment options */
+.pay-options{display:flex;flex-direction:column;gap:.6rem;margin-top:.75rem}
+.pay-opt{cursor:pointer}
+.pay-opt input{position:absolute;opacity:0;pointer-events:none}
+.pay-card{display:flex;align-items:center;gap:.85rem;padding:.9rem 1rem;border:2px solid #e5e7eb;border-radius:11px;background:#fafafa;transition:all .2s}
+.pay-opt:hover .pay-card{border-color:#2c5f7f;background:#f0f7ff}
+.pay-opt input:checked + .pay-card{border-color:#2c5f7f;background:#eff6ff;box-shadow:0 0 0 3px rgba(44,95,127,.1)}
+.pay-icon{width:40px;height:40px;border-radius:9px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#2c5f7f}
+.pay-opt input:checked + .pay-card .pay-icon{background:#dbeafe;color:#1e4460}
+.pay-info{flex:1}
+.pay-name{font-size:.875rem;font-weight:700;color:#1a3a4f}
+.pay-desc{font-size:.72rem;color:#9ca3af;margin-top:.1rem}
+.pay-check{width:22px;height:22px;border-radius:50%;background:#2c5f7f;display:none;align-items:center;justify-content:center;flex-shrink:0}
+.pay-opt input:checked + .pay-card .pay-check{display:flex}
+
+/* Payment amount options */
+.amount-opt{cursor:pointer}
+.amount-opt input{position:absolute;opacity:0;pointer-events:none}
+.amount-card{display:flex;align-items:center;gap:.85rem;padding:.75rem .85rem;border:2px solid #e5e7eb;border-radius:9px;background:#fff;transition:all .2s}
+.amount-opt:hover .amount-card{border-color:#2c5f7f;background:#f0f7ff}
+.amount-opt input:checked + .amount-card{border-color:#2c5f7f;background:#eff6ff;box-shadow:0 0 0 2px rgba(44,95,127,.08)}
+.amount-info{flex:1}
+.amount-name{font-size:.8rem;font-weight:700;color:#1a3a4f}
+.amount-desc{font-size:.7rem;color:#6b7280;margin-top:.15rem}
+.amount-check{width:20px;height:20px;border-radius:50%;background:#2c5f7f;display:none;align-items:center;justify-content:center;flex-shrink:0}
+.amount-opt input:checked + .amount-card .amount-check{display:flex}
+
+/* Terms */
+.s3-terms{display:flex;align-items:start;gap:.6rem;font-size:.8rem;color:#555;cursor:pointer;margin-top:1.25rem}
+.s3-terms input{margin-top:.15rem;width:16px;height:16px;flex-shrink:0;cursor:pointer}
+.s3-terms a{color:#2c5f7f;text-decoration:none;font-weight:600}
+.s3-terms a:hover{text-decoration:underline}
+
+/* Help box */
+.s3-help{background:#f8f9fb;border-radius:10px;padding:.85rem;margin-top:1rem;text-align:center}
+.s3-help-title{font-size:.72rem;font-weight:700;color:#6b7280;margin-bottom:.25rem}
+.s3-help-num{font-size:.9rem;font-weight:800;color:#1a3a4f}
+
+@media(max-width:600px){.s3-grid{grid-template-columns:1fr}}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('confirmBookingForm');
+  if (!form) return;
+  
+  const totalPrice = parseFloat('{{ total_price }}');
+  const amount30Element = document.getElementById('amount30');
+  const paymentAmountSection = document.getElementById('paymentAmountSection');
+  const gcashOption = document.getElementById('gcashOption');
+  const paymentMethodRadios = form.querySelectorAll('input[name="payment_method"]');
+  
+  // Calculate 30% amount
+  const amount30 = (totalPrice * 0.30).toFixed(2);
+  if (amount30Element) {
+    amount30Element.textContent = amount30;
+  }
+  
+  // Show/hide payment amount section based on payment method
+  function togglePaymentAmountSection() {
+    const selectedMethod = form.querySelector('input[name="payment_method"]:checked');
+    if (selectedMethod && selectedMethod.value === 'gcash') {
+      paymentAmountSection.style.display = 'block';
+    } else {
+      paymentAmountSection.style.display = 'none';
+    }
+  }
+  
+  // Listen to payment method changes
+  paymentMethodRadios.forEach(radio => {
+    radio.addEventListener('change', togglePaymentAmountSection);
+  });
+  
+  // Initial check
+  togglePaymentAmountSection();
+
+  form.addEventListener('submit', function(e) {
+    const paymentMethod = form.querySelector('input[name="payment_method"]:checked');
+    if (!paymentMethod) { e.preventDefault(); alert('Please select a payment method.'); return; }
+    const terms = form.querySelector('input[type="checkbox"][required]');
+    if (terms && !terms.checked) { e.preventDefault(); alert('Please accept the terms and conditions.'); return; }
+  });
+});
+</script>
+{% endblock %}

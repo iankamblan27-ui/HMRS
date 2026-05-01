@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Pass · {{ booking.confirmation_code }}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    /* ── Action bar (hidden on print) ── */
+    .actions {
+      display: flex;
+      gap: .75rem;
+      margin-bottom: 1.25rem;
+      width: 100%;
+      max-width: 360px;
+    }
+    .btn {
+      flex: 1;
+      padding: .6rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      text-decoration: none;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .85; }
+    .btn-save  { background: #1a3a4f; color: #fff; }
+    .btn-back  { background: #e5e7eb; color: #374151; }
+
+    /* ── Pass card ── */
+    .pass {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.12);
+      overflow: hidden;
+    }
+
+    /* Top strip */
+    .pass-top {
+      background: linear-gradient(135deg, #1a3a4f 0%, #2c5f7f 100%);
+      padding: 1.25rem 1.5rem 1rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+    }
+    .pass-top img {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.3);
+      flex-shrink: 0;
+    }
+    .pass-resort-name { font-size: .95rem; font-weight: 700; line-height: 1.2; }
+    .pass-resort-sub  { font-size: .72rem; opacity: .75; margin-top: .1rem; }
+    .pass-confirmed-badge {
+      margin-left: auto;
+      background: #22c55e;
+      color: #fff;
+      font-size: .65rem;
+      font-weight: 700;
+      padding: .25rem .6rem;
+      border-radius: 20px;
+      letter-spacing: .3px;
+      flex-shrink: 0;
+    }
+    .pass-confirmed-badge.preview { background: #f59e0b; }
+
+    /* Tear line */
+    .tear {
+      display: flex;
+      align-items: center;
+      position: relative;
+      background: #fff;
+    }
+    .tear::before, .tear::after {
+      content: '';
+      width: 18px; height: 18px;
+      background: #f0f2f5;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .tear-line {
+      flex: 1;
+      border-top: 2px dashed #e5e7eb;
+      margin: 0 .5rem;
+    }
+
+    /* Body */
+    .pass-body { padding: 1.1rem 1.5rem 1.25rem; }
+
+    /* Guest + code row */
+    .pass-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+    .pass-guest-name { font-size: 1.05rem; font-weight: 800; color: #1a3a4f; }
+    .pass-guest-sub  { font-size: .72rem; color: #9ca3af; margin-top: .15rem; }
+
+    .pass-code-block { text-align: right; }
+    .pass-code-label { font-size: .62rem; color: #9ca3af; text-transform: uppercase; letter-spacing: .5px; }
+    .pass-code-val {
+      font-size: .95rem; font-weight: 800;
+      color: #1a3a4f;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1.5px;
+      margin-top: .1rem;
+    }
+
+    /* Info grid */
+    .pass-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem 1rem;
+      margin-bottom: 1.1rem;
+    }
+    .pass-field-label { font-size: .62rem; color: #9ca3af; text-transform: uppercase; letter-spacing: .4px; margin-bottom: .15rem; }
+    .pass-field-val   { font-size: .82rem; font-weight: 700; color: #1a3a4f; }
+
+    /* QR + note */
+    .pass-qr-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding-top: .9rem;
+      border-top: 1px solid #f3f4f6;
+    }
+    #qrcode canvas, #qrcode img { display: block; border-radius: 6px; }
+    .pass-qr-note { flex: 1; }
+    .pass-qr-note p {
+      font-size: .72rem;
+      color: #6b7280;
+      line-height: 1.5;
+    }
+    .pass-qr-note strong { color: #1a3a4f; display: block; margin-bottom: .2rem; font-size: .78rem; }
+
+    /* Bottom strip */
+    .pass-bottom {
+      background: #f9fafb;
+      border-top: 1px solid #f3f4f6;
+      padding: .65rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pass-bottom-text { font-size: .65rem; color: #9ca3af; }
+    .pass-bottom-id   { font-size: .65rem; color: #9ca3af; font-family: monospace; }
+
+    /* ── Print styles ── */
+    @media print {
+      body { background: #fff; padding: 0; justify-content: flex-start; }
+      .actions { display: none; }
+      .pass {
+        max-width: 100%;
+        box-shadow: none;
+        border-radius: 0;
+        border: 1px solid #e5e7eb;
+      }
+      .tear::before, .tear::after { background: #fff; }
+    }
+
+    @media (max-width: 400px) {
+      .pass { border-radius: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Payment success banner (shown when payment_status is paid) -->
+  {% if booking.payment_status == 'paid' and not is_preview %}
+  <div style="width:100%;max-width:360px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:.85rem 1.1rem;margin-bottom:1rem;display:flex;align-items:center;gap:.75rem">
+    <div style="width:32px;height:32px;border-radius:50%;background:#16a34a;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div>
+      <div style="font-size:.82rem;font-weight:800;color:#15803d">Payment Successful!</div>
+      <div style="font-size:.72rem;color:#16a34a;margin-top:.1rem">Your booking is confirmed. Save or print your pass below.</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Action buttons -->
+  <div class="actions no-print">
+    {% if booking.status == 'confirmed' %}
+    <button class="btn btn-save" onclick="window.print()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Save / Print
+    </button>
+    {% endif %}
+    {% if is_preview %}
+    <a href="/panel/bookings/{{ booking.id }}/" class="btn btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Booking
+    </a>
+    {% else %}
+    <a href="/dashboard/" class="btn btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Dashboard
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Pass card -->
+  <div class="pass">
+
+    <!-- Header -->
+    <div class="pass-top">
+      <img src="/static/img/favicon.jpg" alt="HOM">
+      <div>
+        <div class="pass-resort-name">House of Marley</div>
+        <div class="pass-resort-sub">Garden Resort & Leisure</div>
+      </div>
+      <span class="pass-confirmed-badge{% if is_preview %} preview{% endif %}">{% if booking.status == 'confirmed' %}✓ CONFIRMED{% else %}⏳ {{ booking.get_status_display|upper }}{% endif %}</span>
+    </div>
+
+    <!-- Tear -->
+    <div class="tear"><div class="tear-line"></div></div>
+
+    {% if is_preview %}
+    <div style="background:#fffbeb;border-bottom:1px solid #fde68a;padding:.55rem 1.5rem;display:flex;align-items:center;gap:.5rem">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span style="font-size:.7rem;color:#92400e;font-weight:600">Admin preview — confirm booking to activate pass</span>
+    </div>
+    {% endif %}
+
+    <!-- Body -->
+    <div class="pass-body">
+
+      <!-- Guest + code -->
+      <div class="pass-main">
+        <div>
+          <div class="pass-guest-name">{{ booking.guest_name }}</div>
+          <div class="pass-guest-sub">{{ booking.guests }} guest{{ booking.guests|pluralize }} · {{ booking.room.get_room_type_display }}</div>
+        </div>
+        <div class="pass-code-block">
+          <div class="pass-code-label">Code</div>
+          <div class="pass-code-val">{% if booking.confirmation_code %}{{ booking.confirmation_code }}{% else %}—{% endif %}</div>
+        </div>
+      </div>
+
+      <!-- Details grid -->
+      <div class="pass-grid">
+        <div>
+          <div class="pass-field-label">Facility</div>
+          <div class="pass-field-val">{{ booking.room.name }}</div>
+        </div>
+        <div>
+          <div class="pass-field-label">Amount</div>
+          <div class="pass-field-val">₱{{ booking.total_price|floatformat:0 }}</div>
+        </div>
+        <div>
+          <div class="pass-field-label">Check-in</div>
+          <div class="pass-field-val">{{ booking.check_in|date:"M d, Y" }}</div>
+        </div>
+        <div>
+          <div class="pass-field-label">Check-out</div>
+          <div class="pass-field-val">{{ booking.check_out|date:"M d, Y" }}</div>
+        </div>
+      </div>
+
+      <!-- QR + note -->
+      <div class="pass-qr-row">
+        <div id="qrcode"></div>
+        <div class="pass-qr-note">
+          <strong>Present at entrance</strong>
+          <p>Check-in: 2:00 PM<br>Check-out: 12:00 PM<br>Bring valid ID</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer strip -->
+    <div class="pass-bottom">
+      <span class="pass-bottom-text">Tupi, South Cotabato · 09399021473</span>
+      <span class="pass-bottom-id">#{{ booking.id }}</span>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    new QRCode(document.getElementById("qrcode"), {
+      text: "{{ booking.qr_code_data|default:booking.confirmation_code }}",
+      width: 80,
+      height: 80,
+      colorDark: "#1a3a4f",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  </script>
+
+</body>
+</html>
